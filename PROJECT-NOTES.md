@@ -1,0 +1,72 @@
+# Musterfield: project notes
+
+Read this first in any new chat. `README.md` in the zip explains the code. This file covers where things stand and how we work.
+
+## What it is
+
+A lane card game where warriors from history fight over five roads. Next.js, React and strict TypeScript, with a pure rules engine. It's Ben's hobby project. He makes the art himself with an image tool, and mostly plays and tests on his Android phone, where the game gets about 360 by 646 pixels.
+
+- **Live game (artifact):** https://claude.ai/artifact/KQVhrCqXwDKWhyk3BTPmu4 (private to Ben, one file, `index.html`)
+- **Source:** `musterfield.zip`. The newest one is always the true copy.
+- **Sister game:** Tidewrack, the original sea creature version. It's finished and separate, and it has its own artifact and zip.
+
+## Where it stands (25 December 2026)
+
+- 73 warriors: 51 standard and 22 legendary heroes. 20 gods.
+- Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
+- Tutorials for the first three modes, a Warriors gallery, music and sound, undo, replay, fireworks.
+- Every character is in the detailed art style, and every card has a background. 194 tests pass.
+
+## How to carry on
+
+1. Unzip `musterfield.zip`, then `npm install`.
+2. Make the change. Add or update tests for any rule.
+3. `npm run typecheck`, `npm test`, `npm run standalone`, `npx next build`.
+4. Look at it at 360 by 646. Nothing should overflow.
+5. Update the live artifact with `dist/index.html`, using the same link so it isn't a second copy.
+6. Send Ben a fresh `musterfield.zip`, without `node_modules`, `.next` or `dist`.
+
+For anything big, keep a copy of the version before it so Ben can go back.
+
+`tools/` has the extras:
+
+| Tool | What it's for |
+| --- | --- |
+| `card-balance.ts MODE GAMES SEED cards` | How often a side wins with a card in hand. 50% is fair, and most sit between 46 and 55 |
+| `hero-balance.ts MODE GAMES SEED [heroes]` | The same for heroes |
+| `conquest-difficulty.ts easy\|normal tam\|edda\|osric RUNS SEED [x]` | How often each standard of player finishes a conquest |
+| `play-lessons.py`, `play-mythology.py`, `play-conquest.py` | Play the game through the real screen and report errors |
+| `shots-conquest.py` | Screenshots of every Conquest screen |
+| `cut-sheet.py` | Cuts a sheet of characters into see-through card pictures |
+| `crop-scene.py` | Crops a picture into a card background |
+
+Use at least 2,000 games a card before trusting a balance number. Small samples have been misleading (Guan Yu looked like 38% and was really 46%).
+
+## What Ben likes
+
+- Short, friendly, plain replies that fit a phone.
+- An honest opinion on ideas and art, including what isn't working.
+- The chaos of Mythology, and warriors being properly defeated or routed.
+- Characters sitting level with the bottom of their card, so trim weapons that hang below the body.
+- Original work. The real people from history are fine, but not characters from other games.
+
+## Art
+
+- **Style:** big heads, dark outlines, soft shading, real texture on metal, leather, cloth and fur. The newest 36 characters have white eyes with dark pupils. About 30 standard cards and most gods still have solid black eyes.
+- **Characters:** a sheet on plain white with clear gaps, no text. Saved as 360 by 360 see-through WebP in `public/warriors/`.
+- **Backgrounds:** landscape, 5:3, saved at 640 by 384 in `public/scenes/`.
+- Ben has the full-size originals. The zip only holds card-size versions, plus the earlier drawings in `design/`.
+
+## Balance now (Normal)
+
+- Strongest: Gladiator, about 62%. Weakest: Caesar, about 43%. Ben chose to leave both for now.
+- Suggested fixes if he changes his mind: take away the Gladiator's attack every turn (57%), and give Caesar's Legionaries 2 strength (49%).
+- Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 6 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
+
+## Ideas, not started
+
+- Conquest: a Hard difficulty, or one second chance on Normal.
+- White eyes for the gods, then the remaining standard cards.
+- War Elephant with a body, and the Drummer in a military hat.
+- An earth-walled Dahomey palace background for the Agojie.
+- A win record, two players on one phone, rivals with more personality, a "who's been defeated" list during a match, a deck builder, a turn limit for Mythology, Mansa Musa as a hero, vibration on Android.
