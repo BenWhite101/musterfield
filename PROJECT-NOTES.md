@@ -10,7 +10,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 - **Source:** `musterfield.zip`. The newest one is always the true copy.
 - **Sister game:** Tidewrack, the original sea creature version. It's finished and separate, and it has its own artifact and zip.
 
-## Where it stands (26 December 2026)
+## Where it stands (28 December 2026)
 
 - 73 warriors: 51 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
@@ -62,6 +62,7 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 
 - Strongest: Gladiator, about 62%. Weakest: Caesar, about 43%. Ben chose to leave both for now.
 - Suggested fixes if he changes his mind: take away the Gladiator's attack every turn (57%), and give Caesar's Legionaries 2 strength (49%).
+- Tam was made easier on 28 December 2026: `wobble` in `src/game/ai.ts` went from 1.6 to 2.8. A player as good as the old Tam now beats him about 58% of the time in Normal and Mythology and 66% in Weather, up from about half. Edda, Osric and Conquest are unchanged. The version before is in `backups/2026-12-28-before-easier-tam`.
 - Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 6 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
 - Flags on: going first wins about half in Normal, about 20% of matches are won by 15 or more, and Conquest is as hard as before. Cards haven't been rebalanced for it.
 

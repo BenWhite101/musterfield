@@ -18,7 +18,7 @@ export interface Commander {
 }
 
 export const COMMANDERS: readonly Commander[] = [
-  { id: "tam", name: "Tam", about: "A squire with a borrowed army. Keen, and easily distracted.", wobble: 1.6, foresight: 0.2, looksAhead: false },
+  { id: "tam", name: "Tam", about: "A squire with a borrowed army. Keen, and easily distracted.", wobble: 2.8, foresight: 0.2, looksAhead: false },
   { id: "edda", name: "Edda", about: "Thirty years in the field. Always checks the forecast.", wobble: 0.25, foresight: 0.6, looksAhead: false },
   { id: "osric", name: "Osric", about: "Works out your next move before making his.", wobble: 0, foresight: 0.6, looksAhead: true },
 ];
