@@ -759,7 +759,7 @@ describe("changes", () => {
   });
   it("is empty after a pass", () => {
     const s = setup([]);
-    expect(changes(s, reduce(s, { type: "PASS" }))).toEqual({ invoked: null, moved: [], played: null, marched: 0, turned: [], joined: [], reach: [], effects: [], shown: [], routed: [], held: [], rose: [], plundered: null, stolen: 0, flips: [] });
+    expect(changes(s, reduce(s, { type: "PASS" }))).toEqual({ invoked: null, moved: [], played: null, marched: 0, turned: [], joined: [], reach: [], effects: [], shown: [], routed: [], held: [], rose: [], plundered: null, stolen: 0, flips: [], ground: { you: 0, rival: 0 } });
   });
 });
 

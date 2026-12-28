@@ -41,6 +41,16 @@ No accounts, keys or database needed. To deploy, push to GitHub and import the r
 
 Before each match you pick a legendary warrior, and your rival gets a different one. `HeroPick.tsx` is the picker, and `newGame(seed, first, mode, heroes)` puts each hero in the opening hand. The other legendaries sit the match out. Anyone marked with `legend(...)` in `warriors.ts` turns up in the picker by themselves.
 
+## Flags, the optional rule
+
+Off by default. The switch is `MatchState.flags`, saved under `musterfield-flags`, and it only affects matches that haven't started. `GameState.flags` says whose flag is on each space, and only that side can deploy there. `raiseFlags` turns it on for a match, and a match without it plays by the old rules, where both sides can share a space.
+
+- A warrior who has just been played plants flags on every empty space in reach, over a rival's (`plantFlags` in `engine.ts`).
+- Flags outlive whoever planted them. Lose a warrior and the other side gets their space.
+- Back rows never change hands.
+- A side with no empty space of its own can storm any space its warriors reach. Without this, whoever got ahead on ground filled the board while the other side sat and passed: 53% of matches were won by 15 or more, against about 20% with it.
+- `GROUND` in `ai.ts` is how much the computer players value a space. Without flags they play exactly as they did before.
+
 ## Homelands
 
 Standard warriors stand in the time and place they come from. `src/game/eras.ts` says who goes where, and setting `ERA_SCENES` to `false` there brings back the plain patterned cards. The scenes are tinted with the colour of their kind, more strongly in Weather mode. Heroes from the same part of the world share a backdrop. `home` in `legend(home, ...)` picks it, and the scenes are landscape pictures (5:3) in `public/scenes`. The original purple ones are kept in `design/purple-scenes`. To add one: save `<name>.webp` there, add the name to `Homeland` in `types.ts`, and add a `.home-<name>` line in `globals.css`.
@@ -70,7 +80,7 @@ Passing saves coin, and it's also how a match ends, so the two mustn't get mixed
 
 ## The tutorial
 
-`src/game/lessons.ts` holds three lessons. Each is a real match on the real engine: a starting board, then a list of steps. A step is something the coach says plus what moves it on (`play`, `pass`, `inspect`, `invoke`, `favour`, or a `rival` move), or nothing for a Next button. Keep lines under 130 characters so they fit a small phone. `npm test` plays every lesson and checks what the coach claims, so a rule change can't quietly break one.
+`src/game/lessons.ts` holds four lessons. Each is a real match on the real engine: a starting board, then a list of steps. A step is something the coach says plus what moves it on (`play`, `pass`, `inspect`, `invoke`, `favour`, or a `rival` move), or nothing for a Next button. Keep lines under 130 characters so they fit a small phone. `npm test` plays every lesson and checks what the coach claims, so a rule change can't quietly break one.
 
 While a lesson is on the board your own match waits in `stash`, and comes back when you leave.
 

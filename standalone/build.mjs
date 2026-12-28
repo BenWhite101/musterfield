@@ -28,7 +28,7 @@ writeFileSync("dist/index.html", `<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Musterfield</title>
-<meta name="claude:search" content="Musterfield, a browser card game for one player against the computer. Deploy warriors from across history, such as a Viking, longbowman, cavalier and king, on a five-lane battlefield and outmatch a rival commander. Normal mode scores once at the end; Weather mode is harder, with rain that turns the middle rows to mud and a score each day. Chunky, simple drawings on gold, blue and red.">
+<meta name="claude:search" content="Musterfield, a browser card game for one player against the computer. Deploy warriors from across history, such as a Viking, longbowman, cavalier and king, on a five-lane battlefield and outmatch a rival commander. Normal mode scores once at the end; Weather mode is harder, with rain that turns the middle rows to mud and a score each day. An optional Flags rule lets warriors steal ground. Detailed cartoon warriors on gold, blue and red.">
 <style>${css}</style></head><body><div id="root"></div>
 <script>${outputFiles[0].text.replaceAll("</script", "<\\/script")}</script></body></html>`);
 console.log("dist/index.html written");

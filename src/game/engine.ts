@@ -85,8 +85,20 @@ export const homeRow = (side: Side) => (side === "you" ? ROWS - 1 : 0);
 export const isBarred = (board: Cell[], cell: number, side: Side) =>
   board.some((p, i) => p && p.side !== side && colOf(i) === colOf(cell) && warrior(p.card).ability?.type === "bridge");
 
-/** Every space a commander can build on: their own row, plus wherever their reaches land, unless the road is barred. */
-export function claimedCells(board: Cell[], side: Side): Set<number> {
+/** Whose flag is on each space. Null where nobody has planted one yet. */
+export type Flags = (Side | null)[];
+
+/**
+ * Every space a commander can build on, unless the road is barred. With flags that's wherever theirs is flying.
+ * Without them it's their own row, plus wherever their reaches land, and both sides can share a space.
+ */
+export function claimedCells(board: Cell[], side: Side, flags?: Flags): Set<number> {
+  if (flags) {
+    const mine = flags.flatMap((f, x) => (f === side && !isBarred(board, x, side) ? [x] : []));
+    if (mine.some((x) => !board[x])) return new Set(mine);
+    // With nowhere of their own left, they can storm any space their warriors reach, whoever's flag is on it.
+    return new Set([...mine, ...board.flatMap((p, i) => (p?.side === side ? reachCells(p.card, i, side) : [])).filter((x) => rowOf(x) !== homeRow(other(side)) && !isBarred(board, x, side))]);
+  }
   const lit = new Set<number>();
   const home = homeRow(side);
   for (let c = 0; c < COLS; c++) lit.add(home * COLS + c);
@@ -98,10 +110,60 @@ export function claimedCells(board: Cell[], side: Side): Set<number> {
 }
 
 /** Empty spaces this card could go on. Nearly everyone needs a claimed one, and nobody lands on a rival's own row without reaching it. */
-export function openCells(board: Cell[], side: Side, card: string, leap = false): Set<number> {
-  const spaces = [...claimedCells(board, side)];
+export function openCells(board: Cell[], side: Side, card: string, leap = false, flags?: Flags): Set<number> {
+  const spaces = [...claimedCells(board, side, flags)];
   if (leap || warrior(card).ability?.type === "anywhere") spaces.push(...board.map((_, i) => i).filter((x) => canLeapTo(x, side)));
   return new Set(spaces.filter((x) => !board[x] && !isBarred(board, x, side)));
+}
+
+/* ---------- flags: who each space belongs to ---------- */
+
+/** Whose row this is. Those flags never change, so nobody can be shut out of the field altogether. */
+const ownerOf = (cell: number): Side | null => (rowOf(cell) === homeRow("you") ? "you" : rowOf(cell) === homeRow("rival") ? "rival" : null);
+
+/** Plants a warrior's flag on every empty space in their reach, over the top of a rival's. */
+function plant(flags: Flags, board: Cell[], cell: number) {
+  const p = board[cell];
+  if (!p) return;
+  for (const x of reachCells(p.card, cell, p.side)) if (!board[x] && !ownerOf(x) && !isBarred(board, x, p.side)) flags[x] = p.side;
+}
+
+/** Empty spaces flying a side's flag. Unlike `claimedCells`, this leaves out any they could only storm. */
+export const heldGround = (s: GameState, side: Side) => (s.flags ?? []).filter((f, x) => f === side && !s.board[x] && !isBarred(s.board, x, side)).length;
+
+/** Turns on flags for a match that's about to start. Anyone already standing has planted theirs, and nobody owns a space both sides reach. */
+export function raiseFlags(s: GameState): GameState {
+  const reached = (side: Side) => {
+    const flags: Flags = s.board.map(() => null);
+    s.board.forEach((p, i) => { if (p?.side === side) plant(flags, s.board, i); });
+    return flags;
+  };
+  const you = reached("you"), rival = reached("rival");
+  return { ...s, flags: s.board.map((p, i) => ownerOf(i) ?? p?.side ?? (you[i] && rival[i] ? null : you[i] ?? rival[i]!)) };
+}
+
+/**
+ * Moves the flags after anything happens. Losing a warrior loses their space to the other side, standing on a space
+ * makes it yours, and whoever was just played plants their flag on everything empty they can reach. Flags stay when
+ * the warrior who planted them has gone.
+ */
+function plantFlags(before: GameState, after: GameState): GameState {
+  if (!before.flags) return after;
+  const { board, events } = after;
+  const flags = [...before.flags];
+  for (const e of events) if (e.type === "fell" && !board[e.cell]) flags[e.cell] = other(e.side);
+  // Sent back to hand by Saladin, which gives up their space just the same.
+  before.board.forEach((p, i) => { if (p && !board[i] && !board.some((q) => q?.card === p.card && q.side === p.side)) flags[i] = other(p.side); });
+  board.forEach((p, i) => { if (p) flags[i] = p.side; });
+  const played = events[0];
+  if (played?.type === "played") {
+    const march = events.find((e) => e.type === "marched");
+    const at = march?.type === "marched" ? march.to : played.cell;
+    if (board[at]?.card === played.card) plant(flags, board, at);
+    // Anyone who came along plants theirs too.
+    board.forEach((p, i) => { if (p && i !== at && !before.board[i] && warrior(p.card).lookalike) plant(flags, board, i); });
+  }
+  return { ...after, flags: flags.map((f, i) => ownerOf(i) ?? f) };
 }
 
 /** What a card costs a commander right now. */
@@ -266,7 +328,7 @@ export function legalMoves(s: GameState): Extract<GameAction, { type: "PLAY_CARD
   const side = turnOf(s);
   return s.hands[side]
     .filter((card) => costOf(s.board, side, card, s.gods?.leap[side]) <= s.coin[side])
-    .flatMap((card) => [...openCells(s.board, side, card, s.gods?.leap[side])].map((cell) => ({ type: "PLAY_CARD" as const, card, cell })));
+    .flatMap((card) => [...openCells(s.board, side, card, s.gods?.leap[side], s.flags)].map((cell) => ({ type: "PLAY_CARD" as const, card, cell })));
 }
 
 /** Extra coin a commander's earners make each turn. One who is bogged down brings nothing. */
@@ -371,7 +433,7 @@ function skirmish({ skirmish: _, ...s }: GameState): GameState {
 }
 
 /** The same match once anything due at the start of the turn has happened. */
-export const settled = (s: GameState): GameState => (s.skirmish ? skirmish(s) : s);
+export const settled = (s: GameState): GameState => (s.skirmish ? plantFlags(s, skirmish(s)) : s);
 
 /** Every few turns the gods make both sides an offer at the same moment, two gods each and none of them the same. */
 function favour(s: GameState): GameState {
@@ -611,7 +673,7 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         break;
       }
       case "prospect": {
-        const theirsToo = claimedCells(board, other(side));
+        const theirsToo = claimedCells(board, other(side), s.flags);
         coin = Math.min(MAX_COIN, coin + reachCells(card, cell, side).filter((x) => !board[x] && theirsToo.has(x)).length);
         break;
       }
@@ -778,10 +840,15 @@ export function mourn(gods: Pantheon, events: GameState["events"]): Pantheon {
 
 /** Whether a side has nowhere left to play and no god to call on, however much coin they save. */
 const stuck = (s: GameState, side: Side) =>
-  !s.gods?.held[side] && !s.gods?.offers[side].length && ![...claimedCells(s.board, side)].some((x) => !s.board[x]);
+  !s.gods?.held[side] && !s.gods?.offers[side].length && ![...claimedCells(s.board, side, s.flags)].some((x) => !s.board[x]);
 
 /** Pure: same state and action in, same state out. Illegal actions change nothing. */
 export function reduce(before: GameState, action: GameAction): GameState {
+  const after = act(before, action);
+  return after === before || !before.flags || action.type === "SKIRMISH" ? after : plantFlags(settled(before), after);
+}
+
+function act(before: GameState, action: GameAction): GameState {
   if (isOver(before)) return before;
   // Nothing else can happen in a turn until its skirmish has.
   const s = settled(before);
@@ -812,7 +879,7 @@ export function reduce(before: GameState, action: GameAction): GameState {
   const { card, cell } = action;
   const spec = s.hands[side].includes(card) ? onGround(card, groundOf(s)) : null;
   const price = costOf(s.board, side, card, s.gods?.leap[side]);
-  if (!spec || price > s.coin[side] || !openCells(s.board, side, card, s.gods?.leap[side]).has(cell)) return before;
+  if (!spec || price > s.coin[side] || !openCells(s.board, side, card, s.gods?.leap[side], s.flags).has(cell)) return before;
 
   const board = [...s.board];
   // Anything a smith left on the anvil goes to whoever is played next.

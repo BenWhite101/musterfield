@@ -1,4 +1,4 @@
-import { newGame } from "./engine";
+import { newGame, raiseFlags } from "./engine";
 import { sameTarget } from "./powers";
 import type { Cell, GameAction, GameState, GodTarget, Side } from "./types";
 
@@ -7,7 +7,7 @@ import type { Cell, GameAction, GameState, GodTarget, Side } from "./types";
  * and only one thing to do at a time. A test plays them all, so a change to the rules can't quietly break one.
  */
 
-export type LessonId = "basics" | "mythology" | "weather";
+export type LessonId = "basics" | "mythology" | "weather" | "flags";
 
 /** Parts of the screen a step can point at. */
 export type Light = "field" | "totals" | "coin" | "skies" | "rival-god" | "patron";
@@ -140,6 +140,28 @@ export const LESSONS: readonly Lesson[] = [
       { say: "The last day scores double, so save something for it. After four days, the most points wins." },
     ],
     done: "That's the hard mode. Good luck out there.",
+  },
+  {
+    id: "flags",
+    name: "Flags",
+    about: "An extra rule. Win ground, steal it back, and shut your rival out.",
+    start: () => raiseFlags({
+      ...newGame(1, "you", "normal", { you: "joan-of-arc", rival: "oda" }),
+      ply: 4, coin: { you: 5, rival: 2 }, events: [],
+      board: put([2, "samurai", "rival", 4], [9, "peasant", "rival", 1], [17, "slinger", "you", 2]),
+      hands: { you: ["knight", "musketeer", "joan-of-arc", "shieldmaiden"], rival: ["viking", "king", "oda"] },
+    }),
+    steps: [
+      { say: "A flag shows who can deploy on a space. Yours are blue and Tam's are red. Nobody can use a bare space until they reach it.", light: "field" },
+      { say: "Warriors plant flags on every empty space they reach, even over a rival's. Put the Knight on the glowing space.", play: { card: "knight", cell: 12 } },
+      { say: "Three of Tam's spaces are yours now. He can't use them unless he wins them back." },
+      { say: "And that's just what he'll try.", rival: play("viking", 1) },
+      { say: "His Viking took one back. Next, that Peasant on road 5. The Musketeer can hit him from your own row.", play: { card: "musketeer", cell: 19 } },
+      { say: "Defeated! Beat someone away from their back row, and the space they stood on is yours too.", light: "field" },
+      { say: "Flags stay up even if the warrior who planted them falls. And back rows never change hands, so you can always get back in." },
+      { say: "No ground left? Then you can storm any space your warriors reach, even one with Tam's flag on it." },
+    ],
+    done: "Switch Flags on from the home screen to play your matches this way.",
   },
 ];
 

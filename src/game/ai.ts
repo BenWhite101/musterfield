@@ -1,4 +1,4 @@
-import { DAYS, FAVOUR_TURNS, LAST_PASS, claimedCells, colOf, costOf, dayOf, groundOf, hornWorth, incomeOf, isOver, legalMoves, other, points, reachCells, reduce, roads, settled, turnOf } from "./engine";
+import { DAYS, FAVOUR_TURNS, LAST_PASS, claimedCells, colOf, costOf, dayOf, groundOf, heldGround, hornWorth, incomeOf, isOver, legalMoves, other, points, reachCells, reduce, roads, settled, turnOf } from "./engine";
 import { godTargets, powerOf } from "./powers";
 import { warrior } from "./warriors";
 import type { GameAction, GameState, GodTarget, Side } from "./types";
@@ -43,6 +43,9 @@ const careLead = (s: GameState, side: Side) => s.board.reduce((sum, p, i) => {
   return sum + (p.side === side ? 1 : -1) * Math.min(5, best);
 }, 0);
 
+/** What each empty space under a flag is worth outside Weather mode. With flags nobody else can use it, so it keeps its worth to the end. */
+const GROUND = 2;
+
 /** Normal mode: how the final score is likely to land, with a premium on actually winning. */
 function evaluateNormal(s: GameState, side: Side): number {
   const foe = other(side);
@@ -58,8 +61,8 @@ function evaluateNormal(s: GameState, side: Side): number {
     const chance = 1 / (1 + Math.exp(-(x[side] - x[foe]) / spread));
     score += chance * x[side] - (1 - chance) * x[foe];
   }
-  const room = (who: Side) => [...claimedCells(s.board, who)].filter((c) => !s.board[c]).length;
-  return score + 8 * Math.tanh(score / 8) * full + (1 - full) * 0.4 * (room(side) - room(foe)) + (1 - full) * 0.4 * coinLead(s, side, 10 * (1 - full)) + Math.min(1, 2 * (1 - full)) * 0.7 * forgeLead(s, side) + (1 - full) * 0.3 * careLead(s, side);
+  const room = (who: Side) => s.flags ? heldGround(s, who) : [...claimedCells(s.board, who, s.flags)].filter((c) => !s.board[c]).length;
+  return score + 8 * Math.tanh(score / 8) * full + (s.flags ? GROUND : (1 - full) * 0.4) * (room(side) - room(foe)) + (1 - full) * 0.4 * coinLead(s, side, 10 * (1 - full)) + Math.min(1, 2 * (1 - full)) * 0.7 * forgeLead(s, side) + (1 - full) * 0.3 * careLead(s, side);
 }
 
 /** What the gods have set in motion that the board doesn't show yet. */
@@ -133,7 +136,7 @@ export function evaluate(s: GameState, side: Side, foresight: number): number {
     for (const road of roads(s.board, s.skies[w]!))
       score += weight * Math.tanh((road[side] - road[other(side)]) / 3);
   }
-  const room = (who: Side) => [...claimedCells(s.board, who)].filter((x) => !s.board[x]).length;
+  const room = (who: Side) => s.flags ? heldGround(s, who) : [...claimedCells(s.board, who, s.flags)].filter((x) => !s.board[x]).length;
   const left = 1 - s.ply / 16;
   return score + left * (0.12 * (room(side) - room(other(side))) + 0.15 * coinLead(s, side, (16 - s.ply) / 2) + 0.2 * forgeLead(s, side) + 0.08 * careLead(s, side));
 }

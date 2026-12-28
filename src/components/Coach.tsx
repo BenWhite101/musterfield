@@ -34,7 +34,7 @@ export function Lessons({ onBack, onStart }: { onBack: () => void; onStart: (id:
         {LESSONS.map((l) => (
           <li key={l.id}>
             <button className={l.id} onClick={() => onStart(l.id)}>
-              {l.id === "mythology" ? <img className="art" src={godPortrait("zeus")} alt="" /> : <WarriorArt id={l.id === "basics" ? "herald" : "druid"} />}
+              {l.id === "mythology" ? <img className="art" src={godPortrait("zeus")} alt="" /> : <WarriorArt id={l.id === "basics" ? "herald" : l.id === "flags" ? "bannerman" : "druid"} />}
               <b>{l.name}{done.includes(l.id) && <em>Done</em>}</b>
               <span>{l.about}</span>
             </button>

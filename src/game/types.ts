@@ -195,6 +195,8 @@ export interface GameState {
   /** Turns taken so far. Day, leader and whose turn it is all follow from this. */
   ply: number;
   board: Cell[];
+  /** Whose flag is on each space, which is who can deploy there. Missing from matches played without flags. */
+  flags?: (Side | null)[];
   hands: Record<Side, string[]>;
   decks: Record<Side, string[]>;
   coin: Record<Side, number>;

@@ -10,12 +10,13 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 - **Source:** `musterfield.zip`. The newest one is always the true copy.
 - **Sister game:** Tidewrack, the original sea creature version. It's finished and separate, and it has its own artifact and zip.
 
-## Where it stands (25 December 2026)
+## Where it stands (26 December 2026)
 
 - 73 warriors: 51 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
-- Tutorials for the first three modes, a Warriors gallery, music and sound, undo, replay, fireworks.
-- Every character is in the detailed art style, and every card has a background. 194 tests pass.
+- Flags: an extra rule with a switch on the home screen and on New match, off by default. Warriors plant flags to win and steal ground. It works in every mode. The rules are in `README.md`.
+- Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
+- Every character is in the detailed art style, and every card has a background. 204 tests pass.
 
 ## How to carry on
 
@@ -62,9 +63,11 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 - Strongest: Gladiator, about 62%. Weakest: Caesar, about 43%. Ben chose to leave both for now.
 - Suggested fixes if he changes his mind: take away the Gladiator's attack every turn (57%), and give Caesar's Legionaries 2 strength (49%).
 - Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 6 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
+- Flags on: going first wins about half in Normal, about 20% of matches are won by 15 or more, and Conquest is as hard as before. Cards haven't been rebalanced for it.
 
 ## Ideas, not started
 
+- From the gameplay review: hero armies in Normal (they need balancing first), skipping turns when you can't do anything, and offering gods a bit less often.
 - Conquest: a Hard difficulty, or one second chance on Normal.
 - White eyes for the gods, then the remaining standard cards.
 - War Elephant with a body, and the Drummer in a military hat.

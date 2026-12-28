@@ -1,4 +1,4 @@
-import { reachCells, strengthReports, roads, rowOf, groundOf } from "./engine";
+import { other, reachCells, strengthReports, roads, rowOf, groundOf } from "./engine";
 import type { GameState, GodTarget, Ground, Side } from "./types";
 
 export interface Effect { side: Side; card: string; cell: number; from: number; to: number; pushed: boolean }
@@ -32,6 +32,8 @@ export interface Changes {
   plundered: string | null;
   /** Coin taken from the other commander. */
   stolen: number;
+  /** Empty spaces each side has just won from the other, if the match has flags. */
+  ground: Record<Side, number>;
   /** Roads that changed hands. `to` is null when a road becomes level. */
   flips: { road: number; to: Side | null }[];
 }
@@ -68,6 +70,9 @@ function compare(before: Standing[], after: Standing[]): Effect[] {
   });
 }
 
+const won = (before: GameState, after: GameState, side: Side) =>
+  (after.flags ?? []).filter((f, x) => f === side && !after.board[x] && before.flags?.[x] === other(side)).length;
+
 /** Compares the board either side of a move. Pure, so nothing extra has to be stored in the match. */
 export function changes(before: GameState, after: GameState): Changes {
   const ground = groundOf(before);
@@ -99,6 +104,7 @@ export function changes(before: GameState, after: GameState): Changes {
     rose: after.events.flatMap((e) => (e.type === "rose" && after.board[e.cell]?.card === e.card ? [{ side: e.side, card: e.card, cell: e.cell, ...(e.by !== undefined && { by: e.by }) }] : [])),
     plundered: after.events.flatMap((e) => (e.type === "plundered" ? [e.card] : [])).at(-1) ?? null,
     stolen: theft?.type === "stole" ? theft.amount : 0,
+    ground: { you: won(before, after, "you"), rival: won(before, after, "rival") },
     flips: roads(after.board, ground).flatMap((s, i) => (s.holder === roadsBefore[i]!.holder ? [] : [{ road: i, to: s.holder }])),
   };
 }

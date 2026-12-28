@@ -48,7 +48,7 @@ img.art { object-fit: contain; object-position: bottom; pointer-events: none; }
 /* The picture is placed by what's in it. --u is the size of one pixel of the original art, and --top is where the art starts.
    The flags fly 462 down and the front row's feet are at 2405, so the logo goes above one and the menu below the other.
    On short screens the logo keeps its room and the menu overlaps the ground. */
-.home { --nav: 152px; --u: calc(100vw / 1449); --h: min(26vw, 15svh, 170px); --top: max(100svh - var(--nav) - 2405 * var(--u), var(--h) + 16px - 462 * var(--u));
+.home { --nav: 210px; --u: calc(100vw / 1449); --h: min(26vw, 15svh, 170px); --top: max(100svh - var(--nav) - 2405 * var(--u), var(--h) + 16px - 462 * var(--u));
   position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; justify-items: center; overflow: hidden;
   background: url("/home/tall.webp") 50% var(--top) / calc(1449 * var(--u)) auto no-repeat, linear-gradient(#f5c333 50%, #467232 50%); }
 /* The logo's lettering. The word stays in the heading for screen readers and search engines. */
@@ -71,10 +71,16 @@ img.art { object-fit: contain; object-position: bottom; pointer-events: none; }
 }
 /* Room for all the buttons in one row. */
 @media (min-aspect-ratio: 63/100) and (min-width: 640px) {
-  .home { --nav: 88px; }
+  .home { --nav: 146px; } .home .flag-switch { grid-column: 1 / -1; order: 1; }
   .home nav { max-width: 680px; grid-template-columns: 1fr 1.4fr; align-items: center; }
 }
-@media (min-aspect-ratio: 63/100) and (max-height: 520px) { .home { --nav: 74px; } .home nav { padding-bottom: 12px; } .btn.play { min-height: 52px; font-size: 27px; } .btn.play small { font-size: 13px; } }
+@media (min-aspect-ratio: 63/100) and (max-height: 520px) { .home { --nav: 128px; } .home nav { padding-bottom: 12px; } .btn.play { min-height: 52px; font-size: 27px; } .btn.play small { font-size: 13px; } }
+
+/* The switch for the Flags rule, on the title screen and when setting up a match. */
+.flag-switch { width: 100%; min-height: 48px; padding: 6px 12px 6px 14px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 10px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: inset 0 -3px 0 rgb(0 0 0 / .16); }
+.flag-switch b { font: 600 24px/1 var(--title); } .flag-switch span { flex: 1; min-width: 0; font: 600 15px/1.2 var(--body); }
+.flag-switch i { flex: none; width: 52px; height: 30px; padding: 3px; border-radius: 15px; background: #77705f; transition: background .15s; } .flag-switch i::before { content: ""; display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .15s; }
+.flag-switch[aria-checked="true"] i { background: var(--you); } .flag-switch[aria-checked="true"] i::before { translate: 22px; }
 
 /* Setup and rules */
 .sheet { max-width: 600px; margin-inline: auto; padding: 14px 20px 44px; display: grid; gap: 14px; justify-items: start; }
@@ -140,6 +146,12 @@ img.art { object-fit: contain; object-position: bottom; pointer-events: none; }
 .claim.rival::after { right: 7px; top: 7px; rotate: 45deg; }
 .claim.you.shared { clip-path: polygon(0 0, 0 100%, 100% 100%); }
 .claim.rival.shared { clip-path: polygon(0 0, 100% 0, 100% 100%); }
+/* With flags a space only ever belongs to one side. Yours are pointed and theirs are forked, so colour isn't the only clue. */
+.claim.flag { box-shadow: inset 0 0 0 3px var(--who); background: color-mix(in srgb, var(--who) 24%, transparent); }
+.claim.flag::after { inset: 0; width: auto; height: auto; margin: auto; width: 26px; height: 30px; border: 0; border-radius: 0; rotate: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 32'%3E%3Cpath d='M6 3V30' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M7 4L26 11L7 18Z' fill='%231d55c4' stroke='%23fff' stroke-width='2.500' stroke-linejoin='round'/%3E%3Cpath d='M6 3V30' stroke='%23241a10' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 50% / contain no-repeat; transform-origin: 20% 100%; animation: plant .45s .25s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.claim.rival.flag::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 32'%3E%3Cpath d='M6 3V30' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M7 4H26L20 11L26 18H7Z' fill='%23cf2436' stroke='%23fff' stroke-width='2.500' stroke-linejoin='round'/%3E%3Cpath d='M6 3V30' stroke='%23241a10' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+@keyframes plant { from { transform: translateY(-14px) scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .claim.flag::after { animation: none; } }
 /* A road held shut by a rival who won't let anyone else on. */
 .barred, .barring { --who: var(--rival); background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--who) 55%, transparent) 0 6px, transparent 6px 20px); } .barring { --who: var(--you); }
 .open .claim.you { display: none; }

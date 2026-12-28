@@ -5,7 +5,7 @@ import { armyOf, LEVELS, type Difficulty } from "@/game/conquest";
 import { changes, type Changes } from "@/game/changes";
 import { HEROES, warrior, onGround, rescueText } from "@/game/warriors";
 import {
-  reachCells, hornWorth, colOf, isMuddy, isOver, strengthReports, claimedCells, isBarred, openCells, costOf, points,
+  reachCells, hornWorth, colOf, isMuddy, isOver, strengthReports, claimedCells, heldGround, isBarred, openCells, costOf, points,
   LAST_PASS, reduce, rowOf, roads, turnOf, groundOf, dayOf,
 } from "@/game/engine";
 import { god } from "@/game/gods";
@@ -108,6 +108,7 @@ function Home({ match, game, dispatch, warriors }: { match: MatchState; game: Ga
               <button className="btn" onClick={setup}>New match</button>
             </div>
           : <button className="btn play" onClick={setup}>Play</button>}
+        <FlagSwitch on={match.flags} dispatch={dispatch} />
         <div>
           <button className={`btn ${fresh ? "fresh" : ""}`} onClick={() => dispatch({ type: "GO", screen: "lessons" })}>Tutorial</button>
           {warriors()}
@@ -116,6 +117,15 @@ function Home({ match, game, dispatch, warriors }: { match: MatchState; game: Ga
         </div>
       </nav>
     </main>
+  );
+}
+
+/** Turns the extra rule on or off for the next match. */
+function FlagSwitch({ on, dispatch }: { on: boolean; dispatch: Dispatch }) {
+  return (
+    <button className="flag-switch" role="switch" aria-checked={on} onClick={() => dispatch({ type: "FLAGS", on: !on })}>
+      <b>Flags</b><span>{on ? "On: steal ground" : "Off: share ground"}</span><i aria-hidden="true" />
+    </button>
   );
 }
 
@@ -144,6 +154,7 @@ function Setup({ match, dispatch }: { match: MatchState; dispatch: Dispatch }) {
           <i aria-hidden="true">{["arthur", "boudica", "genghis"].map((id) => <img key={id} src={portrait(id)!} alt="" />)}</i>
         </label>
       </fieldset>
+      <FlagSwitch on={match.flags} dispatch={dispatch} />
       {conquest && quest && <button className="btn main carry-on" onClick={() => dispatch({ type: "GO", screen: "conquest" })}>Carry on with {warrior(quest.hero).name}, stop {Math.min(quest.at + 1, quest.route.length)} of {quest.route.length}</button>}
       <h2>{!conquest ? "Choose a rival" : quest ? "Or start again" : "Choose a difficulty"}</h2>
       {conquest ? (
@@ -202,6 +213,13 @@ function Rules({ dispatch }: { dispatch: Dispatch }) {
         <li>Rain turns the middle two rows to mud. Heavy warriors get bogged down and count for nothing, nimble ones gain 2 strength, steady ones don't mind.</li>
         <li>The battle lasts four days, with two turns each. A horn ends each day, and every road where you're stronger scores a point. The last day scores double. Most points across all four days wins.</li>
       </ul>
+      <h2>Flags, an extra rule</h2>
+      <ul>
+        <li>Switch flags on from the home screen or when you set up a match. They work in every mode. A match you've already started keeps the rules it began with.</li>
+        <li>You can only deploy on spaces with your flag on them. Each warrior you play plants your flag on every empty space they reach, over the top of a rival's.</li>
+        <li>Flags stay when the warrior who planted them falls. Lose a warrior, and your rival gets the space they stood on. Back rows never change hands.</li>
+        <li>If you've no flags left on an empty space, you can storm any space your warriors reach, except your rival's back row, whoever's flag is there.</li>
+      </ul>
       <h2>Conquest</h2>
       <ul>
         <li>Pick a hero and fight five others, one after another. Every hero brings an army of their own, so you'll face different warriors each time.</li>
@@ -256,7 +274,7 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
   const hot = useMemo(() => new Set(targets.flatMap(targetCells)), [targets]);
   const pointed = new Set(aim ? targetCells(aim) : []);
   const aiming = card !== null && canPlay(card);
-  const lit = useMemo(() => (card ? openCells(game.board, "you", card, leap) : null), [game, card, leap]);
+  const lit = useMemo(() => (card ? openCells(game.board, "you", card, leap, game.flags) : null), [game, card, leap]);
   const asked = step?.play?.cell;
   const open = (i: number) => (aiming ? lit!.has(i) && (asked === undefined || asked === i) : hot.has(i));
 
@@ -280,6 +298,7 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
   const totals = roads(board, weather);
   // Empty spaces each commander could deploy to. Uses the previewed board, so aiming shows what you'd gain.
   const claims = { you: claimedCells(board, "you"), rival: claimedCells(board, "rival") };
+  const flags = (aimed ?? game).flags;
   const reach = new Set(forecast?.reach);
   const target = showing?.type === "PLAY_CARD" ? showing : null;
   const threat = new Set(target ? reachCells(target.card, target.cell, "rival") : showing?.type === "INVOKE" ? targetCells(showing.target) : []);
@@ -365,8 +384,8 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
           {board.map((p, i) => {
             const muddy = isMuddy(i, weather);
             const ghost = forecast !== null && !calling && (i === forecast.played?.cell || forecast.joined.includes(i));
-            const mine = !p && claims.you.has(i);
-            const theirs = !p && claims.rival.has(i);
+            const mine = !p && (flags ? flags[i] === "you" : claims.you.has(i));
+            const theirs = !p && (flags ? flags[i] === "rival" : claims.rival.has(i));
             const cls = [
               "cell", muddy && "muddy", open(i) && "open", reach.has(i) && "reached",
               !card && cell === i && p && "looked", !p && isBarred(board, i, "you") && "barred", !p && isBarred(board, i, "rival") && "barring", impact?.played?.cell === i && "fresh", step?.inspect === i && cell !== i && "nudge", target?.cell === i && "target", threat.has(i) && "threat", calling && hot.has(i) && "hot", pointed.has(i) && "pointed", battleClass(fx, i),
@@ -374,7 +393,7 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
             const doomed = gods?.curses.filter((c) => c.road === colOf(i));
             const where = `Row ${rowOf(i) + 1}, road ${colOf(i) + 1}, ${muddy ? "in mud" : "dry"}`;
             const who = p ? `${p.side === "you" ? "your" : `${rival.name}'s`} ${warrior(p.card).name}, ${reports[i]!.strength} strength${reports[i]!.bogged ? ", bogged" : ""}`
-              : mine && theirs ? `empty, open to you and ${rival.name}` : mine ? "empty, open to you" : theirs ? `empty, open to ${rival.name}` : "empty, unclaimed";
+              : mine && theirs ? `empty, open to you and ${rival.name}` : mine ? (flags ? "empty, your flag" : "empty, open to you") : theirs ? (flags ? `empty, ${rival.name}'s flag` : `empty, open to ${rival.name}`) : "empty, unclaimed";
             return (
               <button
                 key={i} className={cls} style={blownFrom(fx, i)} data-cell={i} data-open={open(i) || undefined}
@@ -387,8 +406,8 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
                 }}
               >
                 {doomed?.map((c) => <i key={c.side} className={`curse ${c.side}`} />)}
-                {mine && <i className={`claim you ${theirs ? "shared" : ""}`} />}
-                {theirs && <i className={`claim rival ${mine ? "shared" : ""}`} />}
+                {mine && <i key="mine" className={`claim you ${theirs ? "shared" : ""} ${flags ? "flag" : ""}`} />}
+                {theirs && <i key="theirs" className={`claim rival ${mine ? "shared" : ""} ${flags ? "flag" : ""}`} />}
                 {p && (
                   <span key={p.side + p.card} className={`token ${look(warrior(p.card))} ${p.side} ${ghost ? "ghost" : ""} ${reports[i]!.bogged ? "bogged" : reports[i]!.strength === 0 ? "hindered" : ""} ${p.aegis ? "warded" : ""} ${p.rising ? "rising" : ""}`}>
                     <WarriorArt id={p.card} />
@@ -547,7 +566,7 @@ function ImpactMap({ impact, rival, replay }: { impact: Changes; rival: string; 
 }
 
 /** Says what a move did, keeping to the parts that matter most. */
-function effectsText({ played, invoked, moved, effects, turned, routed, held, rose, plundered, stolen, flips }: Changes, rival: string) {
+function effectsText({ played, invoked, moved, effects, turned, routed, held, rose, plundered, stolen, ground, flips }: Changes, rival: string) {
   const whose = (e: { side: string; card: string }) => `${e.side === "you" ? "Your" : `${rival}'s`} ${warrior(e.card).name}`;
   // Warriors only move by being shoved, unless a god had something to do with it.
   const shift = (cell: number) => {
@@ -567,6 +586,10 @@ function effectsText({ played, invoked, moved, effects, turned, routed, held, ro
     parts.push(`${who} ${[e.pushed && shift(e.cell), strength].filter(Boolean).join(" and ")}. `);
   }
   for (const f of flips) parts.push(f.to === null ? `Road ${f.road + 1} is level. ` : f.to === "you" ? `You take road ${f.road + 1}. ` : `${rival} takes road ${f.road + 1}. `);
+  // The flags show this anyway, so it's the first thing to go when there's a lot to tell.
+  if (parts.length > 2) return parts.join("");
+  if (ground.you) parts.push(`You win ${ground.you} ${ground.you > 1 ? "spaces" : "space"} from ${rival}. `);
+  if (ground.rival) parts.push(`${rival} wins ${ground.rival} of your spaces. `);
   return parts.join("");
 }
 
@@ -597,15 +620,18 @@ function news(game: GameState, rival: string, yours: boolean, score: Record<"you
   }
   // Once a skirmish has followed, that's the news, and the little map still shows what the move did.
   if (strike) return did + strike + (yours && game.mode !== "weather" && game.passes === LAST_PASS - 1 ? "Pass again, and the match ends." : "");
-  const effects = impact ? effectsText(impact, rival) : "";
+  // Without this, it isn't obvious why spaces with a rival's flag have started glowing.
+  const storm = yours && game.flags && !heldGround(game, "you") && [...claimedCells(game.board, "you", game.flags)].some((x) => !game.board[x]) ? "No ground left, so storm any space you reach." : "";
+  // It says enough about ground by itself, and there's only room for so much.
+  const effects = impact ? effectsText(storm ? { ...impact, ground: { you: 0, rival: 0 } } : impact, rival) : "";
   const brought = !last && game.heroes && warrior(game.heroes.rival).name !== rival ? `${rival} brings ${warrior(game.heroes.rival).name}. ` : "";
   if (!yours) return did + effects || `${brought}${rival} goes first.`;
   if (game.mode !== "weather")
     return brought + did + (game.passes === LAST_PASS - 1 ? "Pass again, and the match ends."
       : game.passes === 2 ? "That's once each. If you both pass again, the match ends."
-      : game.passes === 1 ? "You can save too. The match only ends once you've both passed twice." : game.ply < 2 ? (game.gods?.held.you && last?.type !== "invoked" ? `Drag a card onto the field, or tap ${god(game.gods.held.you).name} to call on them for free.` : "Drag a card onto the field to begin.") : effects || (last?.type === "invoked" ? "" : "Your turn."));
+      : game.passes === 1 ? "You can save too. The match only ends once you've both passed twice." : game.ply < 2 ? (game.gods?.held.you && last?.type !== "invoked" ? `Drag a card onto the field, or tap ${god(game.gods.held.you).name} to call on them for free.` : "Drag a card onto the field to begin.") : effects + storm || (last?.type === "invoked" ? "" : "Your turn."));
   const left = game.ply % 4 >= 2 ? "Last turn before the horn." : effects ? "" : "Drag a card onto the field.";
-  return `${brought}${did}${effects}${left}`;
+  return `${brought}${did}${effects}${storm || left}`;
 }
 
 /** What a god did that the numbers on the field don't show. */

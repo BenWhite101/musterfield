@@ -209,7 +209,7 @@ export function abilityText(a: Ability | undefined): string | null {
     case "banner": return `All your other warriors on the field gain ${a.amount} strength.`;
     case "defiant": return `Gains ${a.amount} strength for each rival on the same road.`;
     case "fortress": return "None of your warriors on this road, including him, can be damaged, pushed or routed.";
-    case "anywhere": return "Can be played on any empty space, except your rival's back row unless you can already reach it.";
+    case "anywhere": return "Can be played on any empty space, except your rival's back row unless it's already open to you.";
     case "ransom": return `When played, sends the rival straight ahead back to their commander's hand, and takes ${a.amount} coin as ransom.`;
     case "barrage": return `When played, does ${a.amount} damage to every rival ahead on the same road.`;
     case "conquer": return `When played, takes ${a.amount} strength from every rival in his reach and keeps it.`;
