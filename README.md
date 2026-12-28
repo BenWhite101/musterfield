@@ -23,7 +23,7 @@ No accounts, keys or database needed. To deploy, push to GitHub and import the r
 ## Two ways to win
 
 - **Normal** (the default): the match ends when both commanders pass in a row, then each road is worth its total strength to whoever holds it.
-- **Weather** (hard mode): rain turns the middle two rows to mud. The battle lasts four days, each road you hold at the end of a day scores a point (two on the last), and the points add up.
+- **Weather** (hard mode): rain turns the middle two rows to mud (three on a tall field). The battle lasts four days, each road you hold at the end of a day scores a point (two on the last), and the points add up.
 
 ## Where things live
 
@@ -50,6 +50,15 @@ Off by default. The switch is `MatchState.flags`, saved under `musterfield-flags
 - Back rows never change hands.
 - A side with no empty space of its own can storm any space its warriors reach. Without this, whoever got ahead on ground filled the board while the other side sat and passed: 53% of matches were won by 15 or more, against about 20% with it.
 - `GROUND` in `ai.ts` is how much the computer players value a space. Without flags they play exactly as they did before.
+
+## The tall field, five rows
+
+Off by default, with its switch on New match. It's `MatchState.tall`, saved under `musterfield-tall`, and `newGame(..., rows)` builds the board. It works in Normal, Weather and Mythology, with or without flags. Conquest and the lessons always have four rows.
+
+- Nothing in a match says which kind of field it's on, because the board does: `rowsOf(board)`. That's why `step`, `reachCells`, `homeRow`, `isMuddy` and `targetCells` all take the board. Never count rows with `ROWS`, which is only the usual size.
+- Weather still lasts four days, and rain muddies every row but the two back ones.
+- Over 600 matches a mode between two Eddas, whoever went first won between 44% and 55%. Mythology runs longest, at about 49 turns against 37. Cards haven't been rebalanced for it.
+- On screen, `.match.tall` sets `--deep: 5`. On short phones its tiles are a little wider than they are high.
 
 ## Homelands
 

@@ -93,7 +93,7 @@ export function changes(before: GameState, after: GameState): Changes {
     played,
     marched: march?.type === "marched" ? Math.abs(rowOf(march.to) - rowOf(march.from)) : 0,
     moved: [...was].flatMap(([a, b]) => (a.cell === b.cell ? [] : [{ cell: a.cell, from: b.cell }])),
-    reach: played ? reachCells(played.card, played.cell, played.side) : [],
+    reach: played ? reachCells(played.card, played.cell, played.side, after.board) : [],
     effects: compare(old, now),
     shown: compare(old, standing(after, groundOf(after))),
     routed: gone.filter((g) => !turned.some((t) => t.cell === g.cell))

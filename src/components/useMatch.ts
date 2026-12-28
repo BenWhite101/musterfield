@@ -2,7 +2,7 @@
 import { useEffect, useReducer } from "react";
 import { chooseMove, commander, type Commander, type CommanderId } from "@/game/ai";
 import { battleAt, LEVELS, newCampaign, recruit, rivalAt, settle, type Campaign, type Conquered, type Difficulty } from "@/game/conquest";
-import { isOver, newGame, raiseFlags, reduce, turnOf } from "@/game/engine";
+import { isOver, newGame, raiseFlags, reduce, ROWS, TALL_ROWS, turnOf } from "@/game/engine";
 import { allows, lesson, type LessonId } from "@/game/lessons";
 import type { GameAction, GameState, GodTarget, Mode, Side } from "@/game/types";
 
@@ -18,6 +18,8 @@ export interface MatchState {
   commander: CommanderId;
   /** The extra rule, for matches that haven't started yet. One already being played keeps the rules it began with. */
   flags: boolean;
+  /** Five rows instead of four, for matches that haven't started yet. Conquest and the lessons are always four. */
+  tall: boolean;
   history: GameState[];
   card: string | null;
   cell: number | null;
@@ -58,11 +60,12 @@ export type MatchAction =
   | { type: "SETTLE" }
   | { type: "RECRUIT"; card: string }
   | { type: "GIVE_UP" }
-  | { type: "RECALL"; saved: Partial<Pick<MatchState, "campaign" | "conquered" | "resting" | "flags">> | null }
+  | { type: "RECALL"; saved: Partial<Pick<MatchState, "campaign" | "conquered" | "resting" | "flags" | "tall">> | null }
   | { type: "START"; commander: CommanderId; seed: number; first: Side; heroes: Record<Side, string>; patrons?: Record<Side, string> }
   | { type: "RESUME"; saved: Pick<MatchState, "commander" | "history"> }
   | { type: "MODE"; mode: Mode }
   | { type: "FLAGS"; on: boolean }
+  | { type: "TALL"; on: boolean }
   | { type: "GO"; screen: MatchState["screen"] }
   | { type: "PICK"; card: string }
   | { type: "AIM"; cell: number }
@@ -76,7 +79,7 @@ export type MatchAction =
   | { type: "MOVE"; move: GameAction }
   | { type: "UNDO" };
 
-export const initial: MatchState = { screen: "menu", mode: "normal", quest: false, commander: "edda", flags: false, history: [], card: null, cell: null, showing: null, replay: false, picking: null, god: null, aim: null, lesson: null, stash: null, campaign: null, marching: false, enlisting: null, conquered: { easy: [], normal: [] }, resting: null, recalled: false };
+export const initial: MatchState = { screen: "menu", mode: "normal", quest: false, commander: "edda", flags: false, tall: false, history: [], card: null, cell: null, showing: null, replay: false, picking: null, god: null, aim: null, lesson: null, stash: null, campaign: null, marching: false, enlisting: null, conquered: { easy: [], normal: [] }, resting: null, recalled: false };
 
 export const current = (m: MatchState) => m.history.at(-1);
 
@@ -144,7 +147,7 @@ export function matchReducer(m: MatchState, a: MatchAction): MatchState {
     case "RECALL":
       return { ...m, ...a.saved, recalled: true };
     case "START":
-      return { ...m, ...clear, screen: "match", commander: a.commander, history: [begin(m, newGame(a.seed, a.first, m.mode, a.heroes, a.patrons))] };
+      return { ...m, ...clear, screen: "match", commander: a.commander, history: [begin(m, newGame(a.seed, a.first, m.mode, a.heroes, a.patrons, undefined, m.tall ? TALL_ROWS : ROWS))] };
     case "RESUME":
       return {
         ...m, ...clear, screen: "menu", commander: a.saved.commander,
@@ -153,6 +156,8 @@ export function matchReducer(m: MatchState, a: MatchAction): MatchState {
       };
     case "FLAGS":
       return { ...m, flags: a.on };
+    case "TALL":
+      return { ...m, tall: a.on };
     case "MODE":
       return { ...m, mode: a.mode, quest: false };
     case "GO":
@@ -199,6 +204,7 @@ export function matchReducer(m: MatchState, a: MatchAction): MatchState {
 const KEY = "musterfield-match-v1";
 const CONQUEST = "musterfield-conquest-v1";
 const FLAGS = "musterfield-flags";
+const TALL = "musterfield-tall";
 
 export function useMatch() {
   const [match, dispatch] = useReducer(matchReducer, initial);
@@ -212,9 +218,9 @@ export function useMatch() {
     } catch { /* start fresh */ }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(CONQUEST) ?? "null"); } catch { /* no conquest to go back to */ }
-    let flags = false;
-    try { flags = localStorage.getItem(FLAGS) === "on"; } catch { /* they start off */ }
-    dispatch({ type: "RECALL", saved: { ...saved, flags } });
+    let flags = false, tall = false;
+    try { flags = localStorage.getItem(FLAGS) === "on"; tall = localStorage.getItem(TALL) === "on"; } catch { /* they start off */ }
+    dispatch({ type: "RECALL", saved: { ...saved, flags, tall } });
   }, []);
 
   useEffect(() => {
@@ -228,8 +234,11 @@ export function useMatch() {
 
   useEffect(() => {
     if (!match.recalled) return;
-    try { localStorage.setItem(FLAGS, match.flags ? "on" : "off"); } catch { /* just for this visit */ }
-  }, [match.recalled, match.flags]);
+    try {
+      localStorage.setItem(FLAGS, match.flags ? "on" : "off");
+      localStorage.setItem(TALL, match.tall ? "on" : "off");
+    } catch { /* just for this visit */ }
+  }, [match.recalled, match.flags, match.tall]);
 
   useEffect(() => {
     if (!game || match.lesson || match.marching) return; // lessons aren't worth saving, and mustn't replace a match that is

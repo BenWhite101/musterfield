@@ -4,6 +4,9 @@ import type { Cell, GameAction, GameState, Ground, Horn, Mode, Offset, Pantheon,
 
 export const COLS = 5;
 export const ROWS = 4;
+/** A tall field has one more row in the middle. Nothing stores which kind a match is on, because the board says. */
+export const TALL_ROWS = 5;
+export const rowsOf = (board: readonly unknown[]) => board.length / COLS;
 export const DAYS = 4;
 export const TURNS_PER_DAY = 4; // two each
 export const LAST_PLY = DAYS * TURNS_PER_DAY;
@@ -66,20 +69,21 @@ export function turnOf(s: GameState): Side {
 }
 
 export const hornWorth = (day: number) => (day === DAYS - 1 ? 2 : 1);
-export const isMuddy = (cell: number, weather: Ground) =>
-  weather === "rain" && (rowOf(cell) === 1 || rowOf(cell) === 2);
+/** Every row but the two back ones: two of them, or three on a tall field. */
+export const isMuddy = (cell: number, weather: Ground, board: readonly unknown[]) =>
+  weather === "rain" && rowOf(cell) > 0 && rowOf(cell) < rowsOf(board) - 1;
 
-export function step(cell: number, [across, forward]: Offset, side: Side): number | null {
+export function step(cell: number, [across, forward]: Offset, side: Side, board: readonly unknown[]): number | null {
   const col = colOf(cell) + across;
   const row = rowOf(cell) + (side === "you" ? -forward : forward);
-  return col < 0 || col >= COLS || row < 0 || row >= ROWS ? null : row * COLS + col;
+  return col < 0 || col >= COLS || row < 0 || row >= rowsOf(board) ? null : row * COLS + col;
 }
 
-export function reachCells(card: string, cell: number, side: Side): number[] {
-  return warrior(card).reach.map((o) => step(cell, o, side)).filter((x) => x !== null);
+export function reachCells(card: string, cell: number, side: Side, board: readonly unknown[]): number[] {
+  return warrior(card).reach.map((o) => step(cell, o, side, board)).filter((x) => x !== null);
 }
 
-export const homeRow = (side: Side) => (side === "you" ? ROWS - 1 : 0);
+export const homeRow = (side: Side, board: readonly unknown[]) => (side === "you" ? rowsOf(board) - 1 : 0);
 
 /** Whether a rival is holding this road shut against a commander. */
 export const isBarred = (board: Cell[], cell: number, side: Side) =>
@@ -97,13 +101,13 @@ export function claimedCells(board: Cell[], side: Side, flags?: Flags): Set<numb
     const mine = flags.flatMap((f, x) => (f === side && !isBarred(board, x, side) ? [x] : []));
     if (mine.some((x) => !board[x])) return new Set(mine);
     // With nowhere of their own left, they can storm any space their warriors reach, whoever's flag is on it.
-    return new Set([...mine, ...board.flatMap((p, i) => (p?.side === side ? reachCells(p.card, i, side) : [])).filter((x) => rowOf(x) !== homeRow(other(side)) && !isBarred(board, x, side))]);
+    return new Set([...mine, ...board.flatMap((p, i) => (p?.side === side ? reachCells(p.card, i, side, board) : [])).filter((x) => rowOf(x) !== homeRow(other(side), board) && !isBarred(board, x, side))]);
   }
   const lit = new Set<number>();
-  const home = homeRow(side);
+  const home = homeRow(side, board);
   for (let c = 0; c < COLS; c++) lit.add(home * COLS + c);
   board.forEach((p, i) => {
-    if (p?.side === side) reachCells(p.card, i, side).forEach((x) => lit.add(x));
+    if (p?.side === side) reachCells(p.card, i, side, board).forEach((x) => lit.add(x));
   });
   for (const x of lit) if (isBarred(board, x, side)) lit.delete(x);
   return lit;
@@ -112,20 +116,20 @@ export function claimedCells(board: Cell[], side: Side, flags?: Flags): Set<numb
 /** Empty spaces this card could go on. Nearly everyone needs a claimed one, and nobody lands on a rival's own row without reaching it. */
 export function openCells(board: Cell[], side: Side, card: string, leap = false, flags?: Flags): Set<number> {
   const spaces = [...claimedCells(board, side, flags)];
-  if (leap || warrior(card).ability?.type === "anywhere") spaces.push(...board.map((_, i) => i).filter((x) => canLeapTo(x, side)));
+  if (leap || warrior(card).ability?.type === "anywhere") spaces.push(...board.map((_, i) => i).filter((x) => canLeapTo(x, side, board)));
   return new Set(spaces.filter((x) => !board[x] && !isBarred(board, x, side)));
 }
 
 /* ---------- flags: who each space belongs to ---------- */
 
 /** Whose row this is. Those flags never change, so nobody can be shut out of the field altogether. */
-const ownerOf = (cell: number): Side | null => (rowOf(cell) === homeRow("you") ? "you" : rowOf(cell) === homeRow("rival") ? "rival" : null);
+const ownerOf = (cell: number, board: readonly unknown[]): Side | null => (rowOf(cell) === homeRow("you", board) ? "you" : rowOf(cell) === homeRow("rival", board) ? "rival" : null);
 
 /** Plants a warrior's flag on every empty space in their reach, over the top of a rival's. */
 function plant(flags: Flags, board: Cell[], cell: number) {
   const p = board[cell];
   if (!p) return;
-  for (const x of reachCells(p.card, cell, p.side)) if (!board[x] && !ownerOf(x) && !isBarred(board, x, p.side)) flags[x] = p.side;
+  for (const x of reachCells(p.card, cell, p.side, board)) if (!board[x] && !ownerOf(x, board) && !isBarred(board, x, p.side)) flags[x] = p.side;
 }
 
 /** Empty spaces flying a side's flag. Unlike `claimedCells`, this leaves out any they could only storm. */
@@ -139,7 +143,7 @@ export function raiseFlags(s: GameState): GameState {
     return flags;
   };
   const you = reached("you"), rival = reached("rival");
-  return { ...s, flags: s.board.map((p, i) => ownerOf(i) ?? p?.side ?? (you[i] && rival[i] ? null : you[i] ?? rival[i]!)) };
+  return { ...s, flags: s.board.map((p, i) => ownerOf(i, s.board) ?? p?.side ?? (you[i] && rival[i] ? null : you[i] ?? rival[i]!)) };
 }
 
 /**
@@ -163,7 +167,7 @@ function plantFlags(before: GameState, after: GameState): GameState {
     // Anyone who came along plants theirs too.
     board.forEach((p, i) => { if (p && i !== at && !before.board[i] && warrior(p.card).lookalike) plant(flags, board, i); });
   }
-  return { ...after, flags: flags.map((f, i) => ownerOf(i) ?? f) };
+  return { ...after, flags: flags.map((f, i) => ownerOf(i, board) ?? f) };
 }
 
 /** What a card costs a commander right now. */
@@ -200,15 +204,15 @@ export const unhurt = (p: Placed, ground: Ground) =>
 /** Allies standing at these offsets from a space. */
 function alliesAt(board: Cell[], cell: number, side: Side, offsets: readonly Offset[]) {
   return offsets.flatMap((o) => {
-    const at = step(cell, o, side);
+    const at = step(cell, o, side, board);
     const p = at === null ? null : board[at];
     return p?.side === side ? [{ cell: at!, ally: p }] : [];
   });
 }
 
-function isBogged(p: Placed, cell: number, ground: Ground) {
+function isBogged(board: Cell[], p: Placed, cell: number, ground: Ground) {
   const { kind, mudproof } = warrior(p.card);
-  return kind === "heavy" && !mudproof && isMuddy(cell, ground);
+  return kind === "heavy" && !mudproof && isMuddy(cell, ground, board);
 }
 
 /** Whether attacks do nothing to whoever is here: their own skill, a guard beside them, or a fortress on their road. */
@@ -216,10 +220,10 @@ export function isProtected(board: Cell[], cell: number, ground: Ground): boolea
   const p = board[cell];
   if (!p) return false;
   if (p.aegis || onGround(p.card, ground).ability?.type === "unshakeable") return true;
-  if (board.some((q, j) => q?.side === p.side && colOf(j) === colOf(cell) && onGround(q.card, ground).ability?.type === "fortress" && !isBogged(q, j, ground))) return true;
+  if (board.some((q, j) => q?.side === p.side && colOf(j) === colOf(cell) && onGround(q.card, ground).ability?.type === "fortress" && !isBogged(board, q, j, ground))) return true;
   // Someone with a shield covers the spaces either side and the one behind, so they could be beside this warrior or just in front.
   return alliesAt(board, cell, p.side, [...BESIDE, [0, 1]]).some(({ ally, cell: at }) =>
-    onGround(ally.card, ground).ability?.type === "guard" && !isBogged(ally, at, ground));
+    onGround(ally.card, ground).ability?.type === "guard" && !isBogged(board, ally, at, ground));
 }
 
 /** Works out each warrior's strength and keeps the reasons, so the screen can explain any number. */
@@ -228,7 +232,7 @@ export function strengthReports(board: Cell[], weather: Ground): (StrengthReport
     if (!p) return null;
     const { kind, ability } = onGround(p.card, weather);
     const strength = unhurt(p, weather);
-    const muddy = isMuddy(i, weather);
+    const muddy = isMuddy(i, weather, board);
     const reasons: StrengthReason[] = [];
     if (p.forged) reasons.push({ from: "forged", amount: p.forged });
     if (p.honoured) reasons.push({ from: "honoured", amount: p.honoured });
@@ -238,7 +242,7 @@ export function strengthReports(board: Cell[], weather: Ground): (StrengthReport
     if (p.strength < strength) reasons.push({ from: "hurt", amount: p.strength - strength });
     if (p.strength > strength) reasons.push({ from: ability?.type === "charge" ? "charge" : "captured", amount: p.strength - strength });
     if (muddy && kind === "nimble") reasons.push({ from: "weather", amount: 2 });
-    return { strength: 0, bogged: isBogged(p, i, weather), reasons };
+    return { strength: 0, bogged: isBogged(board, p, i, weather), reasons };
   });
 
   board.forEach((p, i) => {
@@ -256,11 +260,11 @@ export function strengthReports(board: Cell[], weather: Ground): (StrengthReport
       if (q?.side === p.side && j !== i && warrior(q.card).cost === 1) reports[j]!.reasons.push({ from: p, amount: a.amount });
     });
     if (a?.type === "facing") {
-      const front = step(i, [0, 1], p.side);
+      const front = step(i, [0, 1], p.side, board);
       if (front !== null && board[front] && board[front].side !== p.side) own.push({ from: "facing", amount: a.amount });
     }
     if (a?.type === "surrounded") {
-      const foes = TOUCHING.map((o) => step(i, o, p.side)).filter((x) => x !== null && board[x] && board[x].side !== p.side).length;
+      const foes = TOUCHING.map((o) => step(i, o, p.side, board)).filter((x) => x !== null && board[x] && board[x].side !== p.side).length;
       if (foes) own.push({ from: "surrounded", amount: foes * a.amount });
     }
     if (a?.type === "defiant") {
@@ -280,7 +284,7 @@ export function strengthReports(board: Cell[], weather: Ground): (StrengthReport
       if (joined) own.push({ from: "uprising", amount: joined * a.amount });
     }
     if (a?.type !== "rally" && a?.type !== "hinder") return;
-    for (const x of reachCells(p.card, i, p.side)) {
+    for (const x of reachCells(p.card, i, p.side, board)) {
       const target = board[x];
       if (!target) continue;
       if (a.type === "rally" && target.side === p.side) reports[x]!.reasons.push({ from: p, amount: a.amount });
@@ -304,7 +308,7 @@ export function roads(board: Cell[], weather: Ground): Road[] {
   const strength = strengthMap(board, weather);
   return Array.from({ length: COLS }, (_, c) => {
     const sum = { you: 0, rival: 0 };
-    for (let r = 0; r < ROWS; r++) {
+    for (let r = 0; r < rowsOf(board); r++) {
       const p = board[r * COLS + c];
       if (p) sum[p.side] += strength[r * COLS + c]!;
     }
@@ -375,14 +379,14 @@ function startTurn(s: GameState): GameState {
 export function blows(s: GameState): { from: number; to: number; amount: number }[] {
   const side = turnOf(s), ground = groundOf(s);
   return s.board.flatMap((p, from) => {
-    const duel = p?.side === side && !isBogged(p, from, ground) ? warrior(p.card).duel : undefined;
+    const duel = p?.side === side && !isBogged(s.board, p, from, ground) ? warrior(p.card).duel : undefined;
     if (!duel) return [];
     const foe = (o: Offset) => {
-      const x = step(from, o, side);
+      const x = step(from, o, side, s.board);
       return x !== null && s.board[x] && s.board[x].side !== side ? x : null;
     };
     if (duel.all) return [foe([-1, 0]), foe([0, 1]), foe([1, 0])].flatMap((to) => (to === null ? [] : [{ from, to, amount: duel.amount }]));
-    const ahead = Array.from({ length: duel.far ? ROWS - 1 : 1 }, (_, n) => step(from, [0, n + 1], side));
+    const ahead = Array.from({ length: duel.far ? rowsOf(s.board) - 1 : 1 }, (_, n) => step(from, [0, n + 1], side, s.board));
     const to = ahead.find((x) => x !== null && s.board[x] && s.board[x].side !== side);
     if (to !== undefined && to !== null) return [{ from, to, amount: duel.amount }];
     if (!duel.turns) return [];
@@ -398,8 +402,8 @@ function mends(s: GameState): { cell: number; amount: number }[] {
   const side = turnOf(s), ground = groundOf(s);
   const due = new Map<number, number>();
   s.board.forEach((p, i) => {
-    const a = p?.side === side && !isBogged(p, i, ground) ? onGround(p.card, ground).ability : undefined;
-    if (a?.type === "mend") for (const x of reachCells(p!.card, i, side)) if (s.board[x]?.side === side) due.set(x, (due.get(x) ?? 0) + a.amount);
+    const a = p?.side === side && !isBogged(s.board, p, i, ground) ? onGround(p.card, ground).ability : undefined;
+    if (a?.type === "mend") for (const x of reachCells(p!.card, i, side, s.board)) if (s.board[x]?.side === side) due.set(x, (due.get(x) ?? 0) + a.amount);
   });
   return [...due].flatMap(([cell, most]) => {
     const p = s.board[cell]!, amount = Math.min(most, unhurt(p, ground) - p.strength);
@@ -491,7 +495,7 @@ export interface Muster {
 const POSTS = [[], [2], [1, 3]];
 
 /** Each side leads with one hero, already in hand. Without a choice, the seed picks two different ones. */
-export function newGame(seed: number, first: Side = "you", mode: Mode = "weather", chosen?: Record<Side, string>, patrons?: { you: string | null; rival: string }, muster?: Muster): GameState {
+export function newGame(seed: number, first: Side = "you", mode: Mode = "weather", chosen?: Record<Side, string>, patrons?: { you: string | null; rival: string }, muster?: Muster, rows = ROWS): GameState {
   let rng = seed | 0;
   let v: number;
   let mine: string[], theirs: string[];
@@ -525,9 +529,9 @@ export function newGame(seed: number, first: Side = "you", mode: Mode = "weather
   // Everyone gets one more coin in Mythology, so that heroes are in reach from the first turn.
   const size = (side: Side) => HAND + (mode === "weather" && side === first ? 1 : 0);
   const startCoin = (side: Side) => 1 + (mode === "normal" && side !== first ? 1 : 0) + (mode === "mythology" ? 1 : 0) + (side === "rival" ? muster?.coin ?? 0 : 0);
-  const board = new Array<Cell>(COLS * ROWS).fill(null);
+  const board = new Array<Cell>(COLS * rows).fill(null);
   const posts = muster?.posts ?? [];
-  posts.forEach((card, i) => { board[homeRow("rival") * COLS + POSTS[posts.length]![i]!] = { card, side: "rival", strength: onGround(card, muster?.sky ?? "fair").strength }; });
+  posts.forEach((card, i) => { board[homeRow("rival", board) * COLS + POSTS[posts.length]![i]!] = { card, side: "rival", strength: onGround(card, muster?.sky ?? "fair").strength }; });
   return startTurn({
     mode, passes: 0, seed, rng, first, heroes, ply: 0, ...(gods && { gods }),
     board, ...(muster?.sky && { sky: muster.sky }),
@@ -590,20 +594,20 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
     striker = cell;
     const { card } = board[cell]!;
     const a = onGround(card, ground).ability;
-    const ahead = step(cell, [0, 1], side);
+    const ahead = step(cell, [0, 1], side, board);
     const target = ahead === null ? null : board[ahead];
     const rivalAt = (offset: Offset): number | null => {
-      const x = step(cell, offset, side);
+      const x = step(cell, offset, side, board);
       return x !== null && board[x] && board[x].side !== side ? x : null;
     };
     const stronger = (by: number): Placed => ({ ...board[cell]!, strength: board[cell]!.strength + by });
 
     const { jab } = warrior(card);
-    for (const o of jab?.at ?? []) damage(step(cell, o, side), jab!.amount);
+    for (const o of jab?.at ?? []) damage(step(cell, o, side, board), jab!.amount);
 
     switch (a?.type) {
       case "barrage":
-        for (let n = 1; n < ROWS; n++) damage(step(cell, [0, n], side), a.amount);
+        for (let n = 1; n < rowsOf(board); n++) damage(step(cell, [0, n], side, board), a.amount);
         break;
       case "ransom":
         if (target && target.side !== side && exposed(ahead!)) {
@@ -613,25 +617,25 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         }
         break;
       case "conquer": {
-        const plunder = reachCells(card, cell, side).reduce((sum, x) => sum + damage(x, a.amount), 0);
+        const plunder = reachCells(card, cell, side, board).reduce((sum, x) => sum + damage(x, a.amount), 0);
         board[cell] = stronger(plunder);
         break;
       }
       case "march": {
         let at = cell;
-        for (let to = ahead; to !== null && !board[to]; to = step(to, [0, 1], side)) at = to;
+        for (let to = ahead; to !== null && !board[to]; to = step(to, [0, 1], side, board)) at = to;
         if (at !== cell) {
           board[at] = board[cell]!;
           board[cell] = null;
           events.push({ type: "marched", side, from: cell, to: at });
         }
         striker = at;
-        damage(step(at, [0, 1], side), a.amount);
+        damage(step(at, [0, 1], side, board), a.amount);
         return at;
       }
       case "legion":
         for (const o of BESIDE) {
-          const x = step(cell, o, side);
+          const x = step(cell, o, side, board);
           if (x !== null && !board[x] && !isBarred(board, x, side)) board[x] = { card: a.card, side, strength: onGround(a.card, ground).strength };
         }
         break;
@@ -640,17 +644,17 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         break;
       case "challenge": {
         const strength = strengthMap(board, ground);
-        const far = (x: number) => Math.abs(colOf(x) - colOf(cell)) * ROWS + Math.abs(rowOf(x) - rowOf(cell)); // nearest road breaks a tie
+        const far = (x: number) => Math.abs(colOf(x) - colOf(cell)) * rowsOf(board) + Math.abs(rowOf(x) - rowOf(cell)); // nearest road breaks a tie
         const [best] = board.flatMap((p, x) => (p && p.side !== side ? [x] : [])).sort((x, y) => strength[y]! - strength[x]! || far(x) - far(y));
         if (best !== undefined) damage(best, a.amount);
         break;
       }
       case "snipe": case "drill": case "joust": {
-        const gap = [0, 1, 2].find((n) => rivalAt([0, n + 1]) !== null);
+        const gap = Array.from({ length: rowsOf(board) - 1 }, (_, n) => n).find((n) => rivalAt([0, n + 1]) !== null);
         if (gap === undefined) break;
         const extra = a.type === "drill" ? alliesAt(board, cell, side, BESIDE).length
           // Friends in the way don't slow a horse down, but only open ground speeds it up.
-          : a.type === "joust" ? Array.from({ length: gap }, (_, n) => board[step(cell, [0, n + 1], side)!]).filter((p) => !p).length : 0;
+          : a.type === "joust" ? Array.from({ length: gap }, (_, n) => board[step(cell, [0, n + 1], side, board)!]).filter((p) => !p).length : 0;
         damage(rivalAt([0, gap + 1]), a.amount + extra);
         break;
       }
@@ -674,7 +678,7 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
       }
       case "prospect": {
         const theirsToo = claimedCells(board, other(side), s.flags);
-        coin = Math.min(MAX_COIN, coin + reachCells(card, cell, side).filter((x) => !board[x] && theirsToo.has(x)).length);
+        coin = Math.min(MAX_COIN, coin + reachCells(card, cell, side, board).filter((x) => !board[x] && theirsToo.has(x)).length);
         break;
       }
       case "sap":
@@ -684,7 +688,7 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         damage(ahead, target && target.strength < unhurt(target, ground) ? a.hurt : a.amount);
         break;
       case "trample":
-        for (const n of [1, 2]) damage(step(cell, [0, n], side), a.amount);
+        for (const n of [1, 2]) damage(step(cell, [0, n], side, board), a.amount);
         break;
       case "heal":
         for (const { cell: x, ally } of alliesAt(board, cell, side, warrior(card).reach))
@@ -697,11 +701,11 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         damage(ahead, a.amount);
         break;
       case "volley":
-        for (const x of reachCells(card, cell, side)) damage(x, a.amount);
+        for (const x of reachCells(card, cell, side, board)) damage(x, a.amount);
         break;
       case "longshot":
         damage(ahead, a.near);
-        damage(step(cell, [0, 2], side), a.far);
+        damage(step(cell, [0, 2], side, board), a.far);
         break;
       case "encircle": {
         const flanks = [rivalAt([-1, 1]), rivalAt([1, 1])].filter((x) => x !== null);
@@ -715,7 +719,7 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         board[cell] = stronger(damage(ahead, a.amount));
         break;
       case "honour":
-        for (const x of reachCells(card, cell, side)) {
+        for (const x of reachCells(card, cell, side, board)) {
           const ally = board[x];
           if (ally?.side === side) board[x] = { ...ally, strength: ally.strength + a.amount, honoured: (ally.honoured ?? 0) + a.amount };
         }
@@ -729,13 +733,13 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         }
         break;
       case "spoils":
-        coin = Math.min(MAX_COIN, coin + reachCells(card, cell, side).filter((x) => board[x]?.side === side).length);
+        coin = Math.min(MAX_COIN, coin + reachCells(card, cell, side, board).filter((x) => board[x]?.side === side).length);
         break;
       case "raid":
         seize(a.amount);
         break;
       case "push": {
-        const behind = step(cell, [0, 2], side);
+        const behind = step(cell, [0, 2], side, board);
         if (target && target.side !== side && behind !== null && !board[behind] && exposed(ahead!)) {
           board[behind] = target;
           board[ahead!] = null;
@@ -772,7 +776,7 @@ function rescues(board: Cell[], lost: number[], ground: Ground): Map<number, num
   for (const cell of [...lost].sort((a, b) => unhurt(board[b]!, ground) - unhurt(board[a]!, ground))) {
     const p = board[cell]!;
     if (p.strength > 0 || (onGround(p.card, ground).ability?.type === "undying" && !p.risen)) continue;
-    const by = ready.find((i) => board[i]!.side === p.side && ![...saved.values()].includes(i) && reachCells(board[i]!.card, i, p.side).includes(cell));
+    const by = ready.find((i) => board[i]!.side === p.side && ![...saved.values()].includes(i) && reachCells(board[i]!.card, i, p.side, board).includes(cell));
     if (by === undefined) continue;
     const after = strengthReports(board.map((q, i) => (i === cell ? { ...p, strength: 1 } : q)), ground)[cell]!;
     if (after.bogged || after.strength > 0) saved.set(cell, by);
@@ -793,7 +797,7 @@ export function bury(board: Cell[], events: GameState["events"], hands: Record<S
       const e = events[seen]!;
       const a = e.type === "fell" ? onGround(e.card, ground).ability : undefined;
       if (e.type !== "fell" || a?.type !== "lastStand") continue;
-      const x = step(e.cell, [0, 1], e.side), foe = x === null ? null : board[x];
+      const x = step(e.cell, [0, 1], e.side, board), foe = x === null ? null : board[x];
       if (!foe || foe.side === e.side || isProtected(board, x!, ground)) continue;
       board[x!] = { ...foe, strength: foe.strength - a.amount };
       events.push({ type: "answered", from: e.cell, to: x! });

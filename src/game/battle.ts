@@ -1,7 +1,7 @@
 import { changes, type Changes } from "./changes";
 import { targetCells } from "./powers";
 import { onGround, warrior } from "./warriors";
-import { blows, colOf, costOf, groundOf, reachCells, COLS, rowOf, step, strengthReports } from "./engine";
+import { blows, colOf, costOf, groundOf, reachCells, COLS, rowOf, rowsOf, step, strengthReports } from "./engine";
 import type { GameState, Offset, Side } from "./types";
 
 /** One thing to animate. Pure data, so what happens can be tested without a screen. */
@@ -64,19 +64,21 @@ export function battle(before: GameState, after: GameState): BattleFx[] {
   if (played) {
     const { card, cell, side } = played;
     const { kind, ability } = onGround(card, groundOf(before));
-    const at = (o: Offset) => step(cell, o, side);
+    const at = (o: Offset) => step(cell, o, side, before.board);
+    /** Every space from here to the far end of the road, nearest first. */
+    const up = Array.from({ length: rowsOf(before.board) - 1 }, (_, n) => at([0, n + 1]));
     const aimedAt: (number | null)[] = (() => {
       switch (ability?.type) {
         case "smite": case "capture": case "rout": case "ransom": case "march": case "sap": case "finish": case "slay": case "topple": return [at(AHEAD)];
         case "charm": return held.map((h) => h.cell);
         case "challenge": return [...held, ...effects.filter((e) => e.side !== side && e.to < e.from), ...routed.filter((r) => r.fell)].slice(0, 1).map((e) => e.cell);
         case "trample": return [at(AHEAD), at([0, 2])];
-        case "snipe": case "drill": case "joust": return [at(AHEAD), at([0, 2]), at([0, 3])].filter((x) => x !== null && before.board[x] && before.board[x].side !== side).slice(0, 1);
-        case "barrage": return [at(AHEAD), at([0, 2]), at([0, 3])];
+        case "snipe": case "drill": case "joust": return up.filter((x) => x !== null && before.board[x] && before.board[x].side !== side).slice(0, 1);
+        case "barrage": return up;
         case "longshot": return [at(AHEAD), at([0, 2])];
         case "encircle": return [at([-1, 1]), at([1, 1])];
         case "broadside": return Array.from({ length: COLS }, (_, c) => { const row = at(AHEAD); return row === null ? null : rowOf(row) * COLS + c; });
-        case "volley": case "conquer": return reachCells(card, cell, side);
+        case "volley": case "conquer": return reachCells(card, cell, side, before.board);
         default: return [];
       }
     })();
@@ -105,7 +107,7 @@ export function battle(before: GameState, after: GameState): BattleFx[] {
 
     const coins = ability?.type === "coin" ? ability.amount : ability?.type === "raid" || ability?.type === "ransom" ? stolen
       : ability?.type === "prospect" ? Math.max(0, after.coin[side] - before.coin[side] + costOf(before.board, side, card, before.gods?.leap[side]))
-      : ability?.type === "spoils" ? reachCells(card, cell, side).filter((x) => before.board[x]?.side === side).length : 0;
+      : ability?.type === "spoils" ? reachCells(card, cell, side, before.board).filter((x) => before.board[x]?.side === side).length : 0;
     if (coins) fx.push({ type: "coins", cell, count: coins });
 
     if (strengthReports(after.board, groundOf(before))[cell]?.reasons.some((r) => r.from === "uprising" || r.from === "defiant" || r.from === "facing" || r.from === "surrounded" || r.from === "forged")) fx.push({ type: "cheer", cell });
@@ -130,7 +132,7 @@ function divine(before: GameState, after: GameState, now: Changes): BattleFx[] {
     // So does one that left them looking just as they were, because someone patched them up.
     .concat(rose.filter((r) => r.side !== side && !effects.some((e) => e.cell === r.cell)).map((r) => ({ cell: r.cell, from: 1, to: 0 })));
   const mine = effects.filter((e) => e.side === side), theirs = [...effects.filter((e) => e.side !== side), ...fallen];
-  const at = targetCells(target);
+  const at = targetCells(target, before.board);
   const cheer = () => { for (const e of mine) if (e.to > e.from) fx.push({ type: "cheer", cell: e.cell }); };
   switch (as) {
     case "zeus": case "thor": case "perun":

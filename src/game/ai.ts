@@ -39,7 +39,7 @@ const forgeLead = (s: GameState, side: Side) => (s.forge?.[side] ?? 0) - (s.forg
 /** What surgeons who can still save someone are worth: a share of the strongest warrior each is watching over. */
 const careLead = (s: GameState, side: Side) => s.board.reduce((sum, p, i) => {
   if (!p || p.treated || warrior(p.card).ability?.type !== "heal") return sum;
-  const best = Math.max(0, ...reachCells(p.card, i, p.side).map((x) => (s.board[x]?.side === p.side ? s.board[x].strength : 0)));
+  const best = Math.max(0, ...reachCells(p.card, i, p.side, s.board).map((x) => (s.board[x]?.side === p.side ? s.board[x].strength : 0)));
   return sum + (p.side === side ? 1 : -1) * Math.min(5, best);
 }, 0);
 

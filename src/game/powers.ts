@@ -1,5 +1,5 @@
 import { GODS } from "./gods";
-import { bury, COLS, costlessNext, homeRow, isBarred, isProtected, MAX_COIN, mourn, other, colOf, rowOf, ROWS, step, skills, strengthMap, turnOf, unhurt } from "./engine";
+import { bury, COLS, costlessNext, homeRow, isBarred, isProtected, MAX_COIN, mourn, other, colOf, rowOf, rowsOf, step, skills, strengthMap, turnOf, unhurt } from "./engine";
 import { onGround, warrior } from "./warriors";
 import type { GameState, GodTarget, Placed, Side } from "./types";
 
@@ -9,9 +9,9 @@ import type { GameState, GodTarget, Placed, Side } from "./types";
  */
 
 // Functions, not constants: the engine and this file load each other, so the board size isn't known yet up here.
-const rows = () => Array.from({ length: ROWS }, (_, r) => r);
+const rows = (board: readonly unknown[]) => Array.from({ length: rowsOf(board) }, (_, r) => r);
 const roads = () => Array.from({ length: COLS }, (_, c) => c);
-const onRoad = (road: number) => rows().map((r) => r * COLS + road);
+const onRoad = (road: number, board: readonly unknown[]) => rows(board).map((r) => r * COLS + road);
 
 /** Whose power a god would use right now. Only Loki uses someone else's, and has none until a god has been called on. */
 export const powerOf = (s: GameState, god: string | null | undefined): string | null => (god === "loki" ? s.gods?.last ?? null : god ?? null);
@@ -34,7 +34,7 @@ export function godTargets(s: GameState, side: Side = turnOf(s), held = s.gods?.
     case "athena": case "huitzilopochtli": return mine.map((cell) => ({ cell }));
     case "thor": return soft.map((cell) => ({ cell }));
     case "perun": return foes.map((cell) => ({ cell }));
-    case "quetzalcoatl": return rows().filter((r) => soft.some((i) => rowOf(i) === r)).flatMap((row) => [{ row, dir: -1 as const }, { row, dir: 1 as const }]);
+    case "quetzalcoatl": return rows(board).filter((r) => soft.some((i) => rowOf(i) === r)).flatMap((row) => [{ row, dir: -1 as const }, { row, dir: 1 as const }]);
     case "veles": {
       const free = [...mine, ...soft].sort((a, b) => a - b);
       return free.flatMap((cell, n) => free.slice(n + 1).map((swap) => ({ cell, swap })));
@@ -42,7 +42,7 @@ export function godTargets(s: GameState, side: Side = turnOf(s), held = s.gods?.
     case "anubis": return doomed(s, side).length ? [{}] : [];
     case "odin": case "brigid": case "sun-wukong": return [{}];
     case "hades": return s.gods?.fallen?.[side].length ? [{}] : [];
-    case "set": return foes.filter((i) => beside(i).some((x) => soft.includes(x))).map((cell) => ({ cell }));
+    case "set": return foes.filter((i) => beside(i, board).some((x) => soft.includes(x))).map((cell) => ({ cell }));
     case "shennong": return mine.filter((cell) => tonic(s, side, cell)).map((cell) => ({ cell }));
     default: return [];
   }
@@ -51,7 +51,7 @@ export function godTargets(s: GameState, side: Side = turnOf(s), held = s.gods?.
 export const sameTarget = (a: GodTarget, b: GodTarget) => a.road === b.road && a.row === b.row && a.dir === b.dir && a.cell === b.cell && a.swap === b.swap;
 
 /** The four spaces touching this one. */
-const beside = (cell: number) => ([[-1, 0], [1, 0], [0, 1], [0, -1]] as const).map((o) => step(cell, o, "you")).filter((x) => x !== null);
+const beside = (cell: number, board: readonly unknown[]) => ([[-1, 0], [1, 0], [0, 1], [0, -1]] as const).map((o) => step(cell, o, "you", board)).filter((x) => x !== null);
 
 /** One of your warriors after Shennong's herbs: healed, and using their skill again. Null if it would do nothing. */
 function tonic(s: GameState, side: Side, cell: number) {
@@ -73,7 +73,7 @@ const ANUBIS = { most: 2, limit: 2 };
 /** Rivals Anubis would take: the weakest first, and between equals, whoever has come furthest. */
 function doomed({ board }: GameState, side: Side): number[] {
   const strength = strengthMap(board, "fair");
-  const far = (x: number) => Math.abs(rowOf(x) - homeRow(other(side)));
+  const far = (x: number) => Math.abs(rowOf(x) - homeRow(other(side), board));
   return board.flatMap((p, i) => (p && p.side !== side && strength[i]! <= ANUBIS.limit && !isProtected(board, i, "fair") ? [i] : []))
     .sort((a, b) => strength[a]! - strength[b]! || far(b) - far(a) || a - b).slice(0, ANUBIS.most);
 }
@@ -122,7 +122,7 @@ export function invoke(s: GameState, aim: GodTarget): GameState {
   const heal = (x: number) => change(x, (p) => ({ ...p, strength: Math.max(p.strength, unhurt(p, "fair")) }));
   const bless = (x: number, amount: number) => change(x, (p) => ({ ...p, strength: p.strength + amount, blessed: (p.blessed ?? 0) + amount }));
   const move = (from: number, to: number) => { board[to] = board[from]!; board[from] = null; };
-  const road = onRoad(target.road ?? 0);
+  const road = onRoad(target.road ?? 0, board);
   const cell = target.cell ?? 0;
 
   switch (god) {
@@ -140,11 +140,11 @@ export function invoke(s: GameState, aim: GodTarget): GameState {
       for (const x of road) if (isFoe(x)) hit(x, 1, true); else if (isMine(x)) heal(x);
       break;
     case "athena":
-      for (const x of [cell, step(cell, [-1, 0], side), step(cell, [1, 0], side)])
+      for (const x of [cell, step(cell, [-1, 0], side, board), step(cell, [1, 0], side, board)])
         if (x !== null && isMine(x)) { bless(x, x === cell ? 2 : 1); change(x, (p) => ({ ...p, aegis: true })); }
       break;
     case "thor": {
-      const back = step(cell, [0, 1], side);
+      const back = step(cell, [0, 1], side, board);
       // With nowhere to go, they take the full force of it instead.
       const room = back !== null && !board[back];
       if (hit(cell, room ? 3 : 4) && room) move(cell, back);
@@ -181,7 +181,7 @@ export function invoke(s: GameState, aim: GodTarget): GameState {
       for (const x of side === "you" ? road : [...road].reverse()) {
         if (!isMine(x)) continue;
         bless(x, 1);
-        const up = step(x, [0, 1], side);
+        const up = step(x, [0, 1], side, board);
         if (up !== null && !board[up]) move(x, up);
       }
       break;
@@ -220,7 +220,7 @@ export function invoke(s: GameState, aim: GodTarget): GameState {
       break;
     }
     case "set":
-      for (const x of beside(cell)) hit(x, STRIFE);
+      for (const x of beside(cell, board)) hit(x, STRIFE);
       break;
     case "shennong": {
       const now = tonic(s, side, cell)!;
@@ -246,11 +246,11 @@ export const cursed = (p: Placed): Placed => ({ ...p, strength: p.strength - 1, 
 export const GOD_IDS: readonly string[] = GODS.map((g) => g.id);
 
 /** Where a leaping warrior can land: anywhere empty but the other side's own row, unless it's already in reach. */
-export const canLeapTo = (cell: number, side: Side) => rowOf(cell) !== homeRow(other(side));
+export const canLeapTo = (cell: number, side: Side, board: readonly unknown[]) => rowOf(cell) !== homeRow(other(side), board);
 
 /** Every space a target covers, for lighting up the board. */
-export function targetCells({ road, row, cell, swap }: GodTarget): number[] {
-  if (road !== undefined) return onRoad(road);
+export function targetCells({ road, row, cell, swap }: GodTarget, board: readonly unknown[]): number[] {
+  if (road !== undefined) return onRoad(road, board);
   if (row !== undefined) return roads().map((c) => row * COLS + c);
   return [cell, swap].filter((x) => x !== undefined);
 }

@@ -15,8 +15,9 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 - 73 warriors: 51 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
 - Flags: an extra rule with a switch on the home screen and on New match, off by default. Warriors plant flags to win and steal ground. It works in every mode. The rules are in `README.md`.
+- Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
-- Every character is in the detailed art style, and every card has a background. 204 tests pass.
+- Every character is in the detailed art style, and every card has a background. 214 tests pass.
 
 ## How to carry on
 
@@ -64,6 +65,7 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 - Suggested fixes if he changes his mind: take away the Gladiator's attack every turn (57%), and give Caesar's Legionaries 2 strength (49%).
 - Tam was made easier on 28 December 2026: `wobble` in `src/game/ai.ts` went from 1.6 to 2.8. A player as good as the old Tam now beats him about 58% of the time in Normal and Mythology and 66% in Weather, up from about half. Edda, Osric and Conquest are unchanged. The version before is in `backups/2026-12-28-before-easier-tam`.
 - Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 6 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
+- Tall field on: going first wins about half in every mode. Mythology matches get long (about 49 turns, against 37). Cards haven't been rebalanced for it.
 - Flags on: going first wins about half in Normal, about 20% of matches are won by 15 or more, and Conquest is as hard as before. Cards haven't been rebalanced for it.
 
 ## Ideas, not started
