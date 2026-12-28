@@ -157,6 +157,10 @@ img.art { object-fit: contain; object-position: bottom; pointer-events: none; }
 /* A road held shut by a rival who won't let anyone else on. */
 .barred, .barring { --who: var(--rival); background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--who) 55%, transparent) 0 6px, transparent 6px 20px); } .barring { --who: var(--you); }
 .open .claim.you { display: none; }
+/* A rival's space you can play on. The glow takes the place of their red, and the word says why it's open. */
+.storm .claim.rival.flag { box-shadow: none; background: none; } .storm .claim.rival.flag::after { translate: 0 -11px; }
+/* A forked banner in the same cloth, outline and lettering as the flags and titles. */
+.storm-tag { position: absolute; z-index: 2; inset: auto 0 4px; height: 25px; pointer-events: none; font: 600 20px/22px var(--title); text-align: center; color: #fff; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 66 26'%3E%3Cpath d='M3 3H63L58 13L63 23H3L8 13Z' fill='%23cf2436' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M3 3H63L58 13L63 23H3L8 13Z' fill='%23cf2436' stroke='%23191a2c' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 50% / contain no-repeat; }
 .token { position: relative; z-index: 2; display: block; height: 100%; border-radius: 7px; background: var(--pattern), var(--card); border: 3px solid var(--you); padding: 0 0 5px; }
 .token.rival { border-color: var(--rival); padding: 6px 0 0; }
 .token b { position: absolute; left: -3px; bottom: -3px; min-width: 24px; font: 700 17px/22px var(--body); text-align: center; background: var(--you); color: #fff; border-radius: 0 8px 0 4px; }

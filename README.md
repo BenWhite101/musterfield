@@ -49,6 +49,7 @@ Off by default. The switch is `MatchState.flags`, saved under `musterfield-flags
 - Flags outlive whoever planted them. Lose a warrior and the other side gets their space.
 - Back rows never change hands.
 - A side with no empty space of its own can storm any space its warriors reach. Without this, whoever got ahead on ground filled the board while the other side sat and passed: 53% of matches were won by 15 or more, against about 20% with it.
+- On screen, any rival flag the card in hand can be played over gets `.storm` and the word Storm, whether that's from having no ground, Hannibal or Sun Wukong. Without it, red spaces taking a card looked like a bug.
 - `GROUND` in `ai.ts` is how much the computer players value a space. Without flags they play exactly as they did before.
 
 ## The tall field, five rows
