@@ -8,6 +8,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 
 - **Live game (artifact):** https://claude.ai/artifact/KQVhrCqXwDKWhyk3BTPmu4 (private to Ben, one file, `index.html`)
 - **Source:** `musterfield.zip`. The newest one is always the true copy.
+- **GitHub:** https://github.com/BenWhite101/musterfield (public, so keep anything personal out of it). The history has the versions before flags, the easier Tam and the tall field.
 - **Sister game:** Tidewrack, the original sea creature version. It's finished and separate, and it has its own artifact and zip.
 
 ## Where it stands (28 December 2026)
@@ -27,6 +28,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 4. Look at it at 360 by 646. Nothing should overflow.
 5. Update the live artifact with `dist/index.html`, using the same link so it isn't a second copy.
 6. Send Ben a fresh `musterfield.zip`, without `node_modules`, `.next` or `dist`.
+7. Commit the same change to GitHub, so it matches the zip.
 
 For anything big, keep a copy of the version before it so Ben can go back.
 
