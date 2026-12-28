@@ -15,7 +15,11 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 
 - 73 warriors: 51 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
-- Flags: an extra rule with a switch on the home screen and on New match, off by default. Warriors plant flags to win and steal ground. It works in every mode. The rules are in `README.md`. Rival flags you can play over glow and say Storm while a card is picked up. The version before that label is in `backups/2026-12-28-before-storm-label`.
+- Flags: an extra rule with a switch on the home screen and on New match, off by default. Warriors plant flags to win and steal ground. It works in every mode. The rules are in `README.md`.
+- Storm (part of Flags): if you've no empty space with your own flag left, you can storm any empty space your warriors reach, even under a rival's red flag, but never their back row. Hannibal, or anyone after calling Sun Wukong, can land on red at any time.
+  - While a card is picked up, the red spaces it can take glow and carry a red "Storm" banner, in the same style as the flags and titles. Ben asked for it on 28 December 2026, because red spaces taking a card looked like a bug.
+  - Keep the rule: without it, 53% of test matches were won by 15 or more, against about 20% with it.
+  - The version before the banner is in `backups/2026-12-28-before-storm-label`.
 - Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
 - Every character is in the detailed art style, and every card has a background. 214 tests pass.
