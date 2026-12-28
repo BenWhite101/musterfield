@@ -224,7 +224,7 @@ function Rules({ dispatch }: { dispatch: Dispatch }) {
         <li>Switch flags on from the home screen or when you set up a match. They work in every mode. A match you've already started keeps the rules it began with.</li>
         <li>You can only deploy on spaces with your flag on them. Each warrior you play plants your flag on every empty space they reach, over the top of a rival's.</li>
         <li>Flags stay when the warrior who planted them falls. Lose a warrior, and your rival gets the space they stood on. Back rows never change hands.</li>
-        <li>If you've no flags left on an empty space, you can storm any space your warriors reach, except your rival's back row, whoever's flag is there.</li>
+        <li>If you've no flags left on an empty space, you can storm any space your warriors reach, except your rival's back row, whoever's flag is there. When you pick up a card, those spaces say Storm.</li>
       </ul>
       <h2>Tall field, a bigger board</h2>
       <ul>
@@ -397,8 +397,10 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
             const ghost = forecast !== null && !calling && (i === forecast.played?.cell || forecast.joined.includes(i));
             const mine = !p && (flags ? flags[i] === "you" : claims.you.has(i));
             const theirs = !p && (flags ? flags[i] === "rival" : claims.rival.has(i));
+            // A rival's flag you can play over, because you've no ground left or your card can go anywhere.
+            const storm = theirs && !!flags && !calling && open(i);
             const cls = [
-              "cell", muddy && "muddy", open(i) && "open", reach.has(i) && "reached",
+              "cell", storm && "storm", muddy && "muddy", open(i) && "open", reach.has(i) && "reached",
               !card && cell === i && p && "looked", !p && isBarred(board, i, "you") && "barred", !p && isBarred(board, i, "rival") && "barring", impact?.played?.cell === i && "fresh", step?.inspect === i && cell !== i && "nudge", target?.cell === i && "target", threat.has(i) && "threat", calling && hot.has(i) && "hot", pointed.has(i) && "pointed", battleClass(fx, i),
             ].filter(Boolean).join(" ");
             const doomed = gods?.curses.filter((c) => c.road === colOf(i));
@@ -419,6 +421,7 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
                 {doomed?.map((c) => <i key={c.side} className={`curse ${c.side}`} />)}
                 {mine && <i key="mine" className={`claim you ${theirs ? "shared" : ""} ${flags ? "flag" : ""}`} />}
                 {theirs && <i key="theirs" className={`claim rival ${mine ? "shared" : ""} ${flags ? "flag" : ""}`} />}
+                {storm && <i key="storm" className="storm-tag" aria-hidden="true">Storm</i>}
                 {p && (
                   <span key={p.side + p.card} className={`token ${look(warrior(p.card))} ${p.side} ${ghost ? "ghost" : ""} ${reports[i]!.bogged ? "bogged" : reports[i]!.strength === 0 ? "hindered" : ""} ${p.aegis ? "warded" : ""} ${p.rising ? "rising" : ""}`}>
                     <WarriorArt id={p.card} />
