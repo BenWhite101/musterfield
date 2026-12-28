@@ -15,7 +15,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 
 - 73 warriors: 51 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
-- Flags: an extra rule with a switch on the home screen and on New match, off by default. Warriors plant flags to win and steal ground. It works in every mode. The rules are in `README.md`.
+- Flags: an extra rule with a switch on the home screen and on New match, off by default. Warriors plant flags to win and steal ground. It works in every mode. The rules are in `README.md`. Rival flags you can play over glow and say Storm while a card is picked up. The version before that label is in `backups/2026-12-28-before-storm-label`.
 - Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
 - Every character is in the detailed art style, and every card has a background. 214 tests pass.
@@ -69,6 +69,31 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 - Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 6 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
 - Tall field on: going first wins about half in every mode. Mythology matches get long (about 49 turns, against 37). Cards haven't been rebalanced for it.
 - Flags on: going first wins about half in Normal, about 20% of matches are won by 15 or more, and Conquest is as hard as before. Cards haven't been rebalanced for it.
+
+## Card changes for later (not agreed, not built)
+
+Ben pencilled these in on 28 December 2026. The game hasn't changed. Percentages are how often a computer player wins a Normal match with the card in hand, where 50% is fair. "Now" is about 1,600 matches a card, and each change about 2,000. Each was tried on its own, so test them together before adding them.
+
+**Number fixes**
+
+| Card | Change | Now | After |
+| --- | --- | --- | --- |
+| Gladiator | Cost 3 to 4 | 62% | 53% |
+| Herald | Strength 2 to 3 | 44% | 50% |
+| Privateer | Strength 3 to 4 | 46% | 50% |
+| Hussar | Strength 5 to 6 | 46% | 51% |
+
+**Wide warriors**, who take two spaces side by side. Their full strength counts on both roads, and they're hurt and defeated as one warrior.
+
+| Card | Change | Normal | Flags | Tall field |
+| --- | --- | --- | --- | --- |
+| War Elephant | 5 on each road, instead of 6 on one | 54% | 48% | 51% |
+| Cannoneer | 3 on each road, instead of 3 on one | 47% | 47% | 49% |
+
+- Wide is for feel more than fairness: none of the strongest cards are big ones.
+- Only the rules were tried, in a test copy. It still needs the screen work, and testing with gods, Weather and Conquest.
+- Also tried: Hussar wide at 5 on each road (54%, 52%, 55%). Field Surgeon on 3 strength only went from 44% to 46%. Steppe Archer on 3 strength and Sapper doing 3 damage didn't help.
+- The test rules, scripts and raw numbers are in `balance-2026-12-28/` in the project files.
 
 ## Ideas, not started
 
