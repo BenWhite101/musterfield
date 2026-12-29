@@ -11,7 +11,7 @@ export const DAYS = 4;
 export const TURNS_PER_DAY = 4; // two each
 export const LAST_PLY = DAYS * TURNS_PER_DAY;
 export const MAX_COIN = 6;
-const HAND = 5;
+const HAND = 6;
 /** In Mythology mode the gods offer a favour each time both sides have had this many turns. */
 export const FAVOUR_TURNS = 4;
 /** How much less a warrior costs when Sun Wukong carries them. */

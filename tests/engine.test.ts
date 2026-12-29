@@ -48,6 +48,10 @@ describe("picking a hero", () => {
       for (const side of ["you", "rival"] as const) expect(g.hands[side].some((id) => WARRIORS.find((x) => x.id === id)!.cost === 1)).toBe(true);
     }
   });
+  it("deals six cards each, plus the one drawn as a turn begins, and one more for going first in Weather", () => {
+    const dealt = (mode: "normal" | "weather" | "mythology") => { const { you, rival } = newGame(3, "you", mode).hands; return [you.length, rival.length]; };
+    expect([dealt("normal"), dealt("mythology"), dealt("weather")]).toEqual([[7, 6], [7, 6], [8, 6]]);
+  });
   it("picks two different ones when nobody chooses", () => {
     for (let seed = 0; seed < 60; seed++) {
       const { you, rival } = newGame(seed).heroes!;

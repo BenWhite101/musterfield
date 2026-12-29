@@ -22,11 +22,12 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - The version before the banner is in `backups/2026-12-28-before-storm-label`.
 - Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
-- Every character is in the detailed art style, and every card has a background. 224 tests pass.
+- Every character is in the detailed art style, and every card has a background. 225 tests pass.
 
 - Clubman, Spear Thrower, Redcoat, Trebuchet and Cannon were added on 29 December 2026, from Ben's own picture. The version before is in `backups/2026-12-29-before-new-warriors`.
   - Trebuchet and Cannon are siege engines, which Ben wanted immovable, long range, strong, and with only 1 or 2 life. Nothing can move them once placed: not a push, a god or Saladin's ransom. They can still be hurt, routed, or captured by Cleopatra.
   - Each is in one Conquest army: Clubman with Boudica, Spear Thrower with Hannibal, Redcoat with Blackbeard, Cannon with Yi Sun-sin, Trebuchet with Lionheart.
+- Opening hands: six cards each (`HAND` in `engine.ts`), plus the one drawn as each turn begins. Whoever goes first in Weather gets one more. Ben asked for it to go up from five on 29 December 2026. Going first still wins about half in every mode, and Conquest is as hard as before. The version before is in `backups/2026-12-29-before-bigger-hand`.
 
 ## How to carry on
 
