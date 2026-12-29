@@ -22,7 +22,7 @@ const font = (path) => `url(data:font/woff2;base64,${readFileSync(`node_modules/
 const css = `
 @font-face{font-family:"Grenze Gotisch Variable";font-weight:100 900;font-display:swap;src:${font("@fontsource-variable/grenze-gotisch/files/grenze-gotisch-latin-wght-normal.woff2")}}
 @font-face{font-family:"Cabin Variable";font-weight:400 700;font-display:swap;src:${font("@fontsource-variable/cabin/files/cabin-latin-wght-normal.woff2")}}
-${readFileSync("src/app/globals.css", "utf8").replace(/url\("\/((?:home|scenes)\/[\w-]+\.webp)"\)/g, (_, f) => `url(data:image/webp;base64,${readFileSync(`public/${f}`).toString("base64")})`)}`;
+${readFileSync("src/app/globals.css", "utf8").replace(/url\("\/((?:home|scenes|field)\/[\w-]+\.webp)"\)/g, (_, f) => `url(data:image/webp;base64,${readFileSync(`public/${f}`).toString("base64")})`)}`;
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/index.html", `<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
