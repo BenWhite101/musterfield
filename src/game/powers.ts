@@ -1,5 +1,5 @@
 import { GODS } from "./gods";
-import { bury, COLS, costlessNext, homeRow, isBarred, isProtected, MAX_COIN, mourn, other, colOf, rowOf, rowsOf, step, skills, strengthMap, turnOf, unhurt } from "./engine";
+import { bury, COLS, costlessNext, homeRow, isBarred, isProtected, isRooted, MAX_COIN, mourn, other, colOf, rowOf, rowsOf, step, skills, strengthMap, turnOf, unhurt } from "./engine";
 import { onGround, warrior } from "./warriors";
 import type { GameState, GodTarget, Placed, Side } from "./types";
 
@@ -36,7 +36,7 @@ export function godTargets(s: GameState, side: Side = turnOf(s), held = s.gods?.
     case "perun": return foes.map((cell) => ({ cell }));
     case "quetzalcoatl": return rows(board).filter((r) => soft.some((i) => rowOf(i) === r)).flatMap((row) => [{ row, dir: -1 as const }, { row, dir: 1 as const }]);
     case "veles": {
-      const free = [...mine, ...soft].sort((a, b) => a - b);
+      const free = [...mine, ...soft].filter((i) => !isRooted(board, i)).sort((a, b) => a - b);
       return free.flatMap((cell, n) => free.slice(n + 1).map((swap) => ({ cell, swap })));
     }
     case "anubis": return doomed(s, side).length ? [{}] : [];
@@ -146,7 +146,7 @@ export function invoke(s: GameState, aim: GodTarget): GameState {
     case "thor": {
       const back = step(cell, [0, 1], side, board);
       // With nowhere to go, they take the full force of it instead.
-      const room = back !== null && !board[back];
+      const room = back !== null && !board[back] && !isRooted(board, cell);
       if (hit(cell, room ? 3 : 4) && room) move(cell, back);
       break;
     }
@@ -182,7 +182,7 @@ export function invoke(s: GameState, aim: GodTarget): GameState {
         if (!isMine(x)) continue;
         bless(x, 1);
         const up = step(x, [0, 1], side, board);
-        if (up !== null && !board[up]) move(x, up);
+        if (up !== null && !board[up] && !isRooted(board, x)) move(x, up);
       }
       break;
     case "amaterasu":
@@ -190,7 +190,7 @@ export function invoke(s: GameState, aim: GodTarget): GameState {
       break;
     case "susanoo":
       for (const x of road.filter(isFoe)) {
-        if (!hit(x, 1)) continue;
+        if (!hit(x, 1) || isRooted(board, x)) continue;
         const open = board.flatMap((p, i) => (!p && colOf(i) !== target.road && !isBarred(board, i, foe) ? [i] : []));
         if (!open.length) continue;
         let v: number;
@@ -205,7 +205,7 @@ export function invoke(s: GameState, aim: GodTarget): GameState {
       const dir = target.dir!;
       const line = roads().map((c) => target.row! * COLS + c);
       for (const x of dir === 1 ? line.reverse() : line) {
-        if (!hit(x, 1)) continue;
+        if (!hit(x, 1) || isRooted(board, x)) continue;
         const to = colOf(x) + dir;
         if (to >= 0 && to < COLS && !board[x + dir] && !isBarred(board, x + dir, foe)) move(x, x + dir);
       }

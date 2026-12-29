@@ -88,6 +88,8 @@ export interface Warrior {
   jab?: { amount: number; at: readonly Offset[] };
   /** Keeps attacking at the start of every one of their commander's turns: whoever is straight ahead, or with `far`, the first rival up the road. */
   duel?: { amount: number; far?: boolean; /** With nobody ahead, turns on the weaker rival beside them. */ turns?: boolean; /** Ahead, left and right, all at once. */ all?: boolean };
+  /** Too big to shift: nothing pushes, blows, swaps or carries it off its space. It can still be hurt, routed or captured. */
+  rooted?: boolean;
   /** Never bogs down, even if heavy. */
   mudproof?: boolean;
   /** Where a hero comes from, which picks the scene behind them. Those from the same part of the world share one. */

@@ -226,6 +226,9 @@ export function isProtected(board: Cell[], cell: number, ground: Ground): boolea
     onGround(ally.card, ground).ability?.type === "guard" && !isBogged(board, ally, at, ground));
 }
 
+/** Whether whoever is here is too big to be shifted to another space. */
+export const isRooted = (board: Cell[], cell: number) => !!board[cell] && !!warrior(board[cell].card).rooted;
+
 /** Works out each warrior's strength and keeps the reasons, so the screen can explain any number. */
 export function strengthReports(board: Cell[], weather: Ground): (StrengthReport | null)[] {
   const reports = board.map((p, i): StrengthReport | null => {
@@ -557,9 +560,9 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
   const ground = groundOf(s);
 
   /** True if the rival here can be attacked. Records it when someone protected shrugs one off. */
-  const exposed = (x: number): boolean => {
+  const exposed = (x: number, moving = false): boolean => {
     const p = board[x]!;
-    if (!isProtected(board, x, ground)) return true;
+    if (!isProtected(board, x, ground) && !(moving && isRooted(board, x))) return true;
     events.push({ type: "held", side: p.side, card: p.card, cell: x });
     return false;
   };
@@ -610,7 +613,7 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         for (let n = 1; n < rowsOf(board); n++) damage(step(cell, [0, n], side, board), a.amount);
         break;
       case "ransom":
-        if (target && target.side !== side && exposed(ahead!)) {
+        if (target && target.side !== side && exposed(ahead!, true)) {
           theirHand = [...theirHand, target.card];
           board[ahead!] = null;
           seize(a.amount);
@@ -740,8 +743,11 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         break;
       case "push": {
         const behind = step(cell, [0, 2], side, board);
-        if (target && target.side !== side && behind !== null && !board[behind] && exposed(ahead!)) {
-          board[behind] = target;
+        if (!target || target.side === side || behind === null || board[behind]) break;
+        // A blow that came first has already shown whether they can be hurt, and may have finished them off.
+        if (jab && (isProtected(board, ahead!, ground) || isRooted(board, ahead!) || !strengthMap(board, ground)[ahead!])) break;
+        if (exposed(ahead!, true)) {
+          board[behind] = board[ahead!]!;
           board[ahead!] = null;
         }
         break;

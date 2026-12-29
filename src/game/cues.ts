@@ -17,7 +17,9 @@ export interface TimedCue { cue: Cue; at: number }
 /** What each kind of god sounds like when they arrive. */
 const VOICE: Record<Element, Cue> = { storm: "thunder", sun: "sun", wind: "gust", fire: "roll", wild: "crows", war: "trumpet", death: "crows", wisdom: "favour" };
 
-const ARCHERS = ["horse-archer", "javelin-thrower", "slinger", "longbowman", "crossbowman", "steppe-archer"];
+const ARCHERS = ["horse-archer", "javelin-thrower", "slinger", "longbowman", "crossbowman", "steppe-archer", "spear-thrower"];
+/** Anyone whose attack goes off with a bang. */
+const GUNS = ["cannon", "trebuchet", "redcoat"];
 
 /**
  * Which sounds a move should make, and when, in seconds. Worked out from the board before and
@@ -35,7 +37,9 @@ export function cues(before: GameState, after: GameState): TimedCue[] {
   const began = after.events[0];
   if (began?.type === "skirmish") {
     const shooting = began.blows.filter((b) => ARCHERS.includes(before.board[b.from]!.card)).length;
-    if (began.blows.length > shooting) add("clash", 0.14);
+    const firing = began.blows.filter((b) => GUNS.includes(before.board[b.from]!.card)).length;
+    if (began.blows.length > shooting + firing) add("clash", 0.14);
+    if (firing) add("cannon", 0.14);
     if (shooting) add("arrow", 0.14);
     if (began.mended.length) add("sun", 0.2);
     if (held.length) add("shield", 0.34);
@@ -76,7 +80,7 @@ export function cues(before: GameState, after: GameState): TimedCue[] {
       case "forge": add("clash", 0.14); break;
       case "draw": add("trumpet", 0.12); break;
     }
-    if (warrior(played.card).jab && (hurt || held.length)) add(ARCHERS.includes(played.card) ? "arrow" : "clash", 0.14);
+    if (warrior(played.card).jab && (hurt || held.length)) add(ARCHERS.includes(played.card) ? "arrow" : GUNS.includes(played.card) ? "cannon" : "clash", 0.14);
     if (after.events.some((e) => e.type === "answered")) add("clash", 0.5);
     if (marched) add("roll", 0.05);
     if (held.length) add("shield", 0.34);
