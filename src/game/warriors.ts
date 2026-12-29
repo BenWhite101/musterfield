@@ -2,6 +2,7 @@ import type { Ability, Ground, Homeland, Kind, Offset, Warrior } from "./types";
 
 const F: Offset = [0, 1];
 const FF: Offset = [0, 2];
+const FFF: Offset = [0, 3];
 const L: Offset = [-1, 0];
 const R: Offset = [1, 0];
 const B: Offset = [0, -1];
@@ -80,6 +81,11 @@ export const WARRIORS: readonly Warrior[] = [
   w(65, "Lancer", "heavy", 3, 3, [F, FF], "Just needs a bit of a run-up.", { type: "joust", amount: 2 }, { strength: 1, ability: { type: "joust", amount: 2 } }),
   w(66, "Spartan", "heavy", 3, 3, [F, L, R], "Comes home with his shield, or on it.", { type: "lastStand", amount: 3 }),
   w(67, "Conquistador", "heavy", 3, 3, [F, FL, FR], "Asked about the gold before he said hello.", { type: "prospect" }),
+  { ...w(74, "Clubman", "steady", 2, 3, [F, L], "Had one idea. It was a good one.", { type: "push" }), jab: { amount: 1, at: [F] } },
+  { ...w(75, "Spear Thrower", "nimble", 2, 2, [F, FR], "Added a stick to the spear. The spear went twice as far.", undefined, { strength: 1 }), jab: { amount: 3, at: [FF] } },
+  { ...w(76, "Redcoat", "steady", 3, 3, [L, R, F], "Can be seen from three counties away. That's the idea.", { type: "phalanx", amount: 1 }), jab: { amount: 2, at: [F] } },
+  { ...w(77, "Trebuchet", "heavy", 3, 2, [F, L, R], "Took a week to build. The wall took a second."), jab: { amount: 4, at: [FF, FFF] }, rooted: true },
+  { ...w(78, "Cannon", "heavy", 3, 1, [F, FF], "Nobody argues with it twice.", { type: "snipe", amount: 4 }), duel: { amount: 1, far: true }, rooted: true },
   legend("highland", w(31, "Boudica", "steady", 4, 3, [F, L, R], "Said no to Rome, then asked who else would like to.", { type: "uprising", amount: 1 })),
   legend("classical", w(32, "Hannibal", "heavy", 4, 5, [F, L, R], "Everyone was watching the coast. He took the Alps.", { type: "anywhere" }, undefined, true)),
   legend("palace", w(33, "Saladin", "nimble", 4, 4, [F, FL, FR], "Wins the day, then sees you safely home.", { type: "ransom", amount: 1 }, { strength: 3, ability: { type: "ransom", amount: 1 } })),
@@ -129,10 +135,11 @@ export function onGround(id: string, ground: Ground): Warrior {
 export const findWarrior = (id: string) => byId.get(id);
 
 /** Everything a warrior's card says they do, small attack included. Null if they do nothing at all. */
-export function skillText({ jab, ability }: Warrior): string | null {
-  const skill = abilityText(ability);
+export function skillText({ jab, ability, rooted }: Warrior): string | null {
+  const stays = rooted ? "Can't be moved." : null;
+  const skill = [abilityText(ability), stays].filter(Boolean).join(" ") || null;
   if (!jab) return skill;
-  const where = jab.at.length === 3 ? (jab.at[0]![1] === 0 ? "to rivals straight ahead, left and right" : jab.at[0]![1] === 2 ? "to rivals two spaces ahead, on three roads" : "to rivals in all three spaces in front") : jab.at[0]![1] === 0 ? "to rivals either side" : "to a rival straight ahead";
+  const where = jab.at[0]![1] === 2 && jab.at[0]![0] === 0 ? (jab.at.length === 2 ? "to rivals two and three spaces ahead" : "to a rival two spaces ahead") : jab.at.length === 3 ? (jab.at[0]![1] === 0 ? "to rivals straight ahead, left and right" : jab.at[0]![1] === 2 ? "to rivals two spaces ahead, on three roads" : "to rivals in all three spaces in front") : jab.at[0]![1] === 0 ? "to rivals either side" : "to a rival straight ahead";
   return [`When played, does ${jab.amount} damage ${where}.`, skill?.replace(/^When played, /, "Also ")].filter(Boolean).join(" ");
 }
 

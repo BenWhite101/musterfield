@@ -6,7 +6,7 @@ import type { GameState, Offset, Side } from "./types";
 
 /** One thing to animate. Pure data, so what happens can be tested without a screen. */
 export type BattleFx =
-  | { type: "shot"; what: "arrow" | "ball" | "stone" | "javelin"; from: number; to: number; held: boolean }
+  | { type: "shot"; what: "arrow" | "ball" | "stone" | "javelin" | "boulder"; from: number; to: number; held: boolean }
   | { type: "blow"; to: number; held: boolean; late?: boolean } // a sword, axe or spear landing
   | { type: "lunge"; cell: number; side: Side; sideways?: boolean; /** Off to one side: -1 is left on screen. */ way?: -1 | 1; /** How many spaces they cover, if it isn't just the one in front. */ rows?: number } // sideways barges both ways
   | { type: "drain"; from: number; to: number } // strength pulled back to its captor
@@ -30,8 +30,8 @@ export type BattleFx =
   | { type: "blown"; cell: number; from: number; tossed: boolean }; // moved to another space in any direction, tumbling if they were thrown
 
 const AHEAD: Offset = [0, 1];
-const SHOOTS: Record<string, "arrow" | "ball" | "stone" | "javelin"> = {
-  longbowman: "arrow", crossbowman: "arrow", "steppe-archer": "arrow", cannoneer: "ball", oda: "ball", musketeer: "ball", sapper: "ball", slinger: "stone", "horse-archer": "arrow", "javelin-thrower": "javelin", janissary: "ball", "yi-sun-sin": "ball",
+const SHOOTS: Record<string, "arrow" | "ball" | "stone" | "javelin" | "boulder"> = {
+  longbowman: "arrow", crossbowman: "arrow", "steppe-archer": "arrow", cannoneer: "ball", oda: "ball", musketeer: "ball", sapper: "ball", slinger: "stone", "horse-archer": "arrow", "javelin-thrower": "javelin", janissary: "ball", "yi-sun-sin": "ball", "spear-thrower": "javelin", redcoat: "ball", cannon: "ball", trebuchet: "boulder",
 };
 
 /** Getting back up is a grand moment. Being patched up is a quieter one, for two. */
@@ -98,10 +98,10 @@ export function battle(before: GameState, after: GameState): BattleFx[] {
     if (marched) fx.push({ type: "march", cell, side, rows: marched });
     for (const t of turned) fx.push({ type: "charm", cell: t.cell });
     for (const x of joined) fx.push({ type: "dust", cell: x });
-    if (ability?.type === "push") for (const h of held) fx.push({ type: "lunge", cell, side }, { type: "blow", to: h.cell, held: true });
+    if (ability?.type === "push" && !hits.length) for (const h of held) fx.push({ type: "lunge", cell, side }, { type: "blow", to: h.cell, held: true });
     fx.push(...routed.map(fall));
     for (const e of effects) {
-      if (e.pushed) fx.push({ type: "lunge", cell, side }, { type: "slide", cell: e.cell, side: e.side });
+      if (e.pushed) fx.push(...(hits.length ? [] : [{ type: "lunge" as const, cell, side }]), { type: "slide", cell: e.cell, side: e.side });
       if (e.to > e.from && e.side === side && (ability?.type === "rally" || ability?.type === "banner" || ability?.type === "standard" || ability?.type === "heal" || ability?.type === "honour" || ability?.type === "freedom")) fx.push({ type: "cheer", cell: e.cell });
     }
 
@@ -114,7 +114,7 @@ export function battle(before: GameState, after: GameState): BattleFx[] {
     if (now.plundered) fx.push({ type: "cheer", cell });
     if (warrior(card).legendary) fx.push({ type: "legend", cell });
     if (kind === "heavy") fx.push({ type: "dust", cell });
-    if (what === "ball" && hits.length) fx.push({ type: "shake", force: card === "musketeer" || card === "janissary" ? 1 : 3, at: 0.34 });
+    if ((what === "ball" || what === "boulder") && hits.length) fx.push({ type: "shake", force: card === "musketeer" || card === "janissary" || card === "redcoat" ? 1 : 3, at: 0.34 });
     else if (card === "war-elephant" || card === "hannibal" || card === "winged-hussar") fx.push({ type: "shake", force: 2, at: 0.1 });
     else if (kind === "heavy") fx.push({ type: "shake", force: 1, at: 0.1 });
   }

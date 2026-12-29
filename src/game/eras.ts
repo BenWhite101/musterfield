@@ -7,14 +7,14 @@ type Era = "ancient" | "ruins" | "north" | "keep" | "kingdom" | "harbour" | "coa
 export const ERA_SCENES = true;
 
 const WHO: Partial<Record<Era | Homeland, readonly string[]>> = {
-  ancient: ["slinger", "druid"],
+  ancient: ["slinger", "druid", "clubman", "spear-thrower"],
   ruins: ["hoplite", "spartan", "centurion", "gladiator", "net-fighter", "javelin-thrower"],
   desert: ["immortal", "war-elephant", "mamluk"],
   north: ["viking", "berserker", "shieldmaiden", "shaman"],
-  keep: ["knight", "squire", "crossbowman", "man-at-arms", "blacksmith", "bannerman"],
+  keep: ["knight", "squire", "crossbowman", "man-at-arms", "blacksmith", "bannerman", "trebuchet"],
   kingdom: ["king", "queen", "herald", "longbowman", "pikeman", "halberdier", "lancer", "priest"],
-  harbour: ["landsknecht", "conquistador", "sapper", "winged-hussar", "paymaster", "quartermaster"],
-  farmland: ["peasant", "cavalier", "musketeer", "drummer", "field-surgeon", "camp-cook"],
+  harbour: ["landsknecht", "conquistador", "sapper", "winged-hussar", "paymaster", "quartermaster", "cannon"],
+  farmland: ["peasant", "cavalier", "musketeer", "drummer", "field-surgeon", "camp-cook", "redcoat"],
   coast: ["privateer", "cannoneer"],
   jungle: ["jaguar-warrior"],
   savanna: ["zulu-warrior", "agojie"],
