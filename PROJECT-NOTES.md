@@ -22,7 +22,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - The version before the banner is in `backups/2026-12-28-before-storm-label`.
 - Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
-- Every character is in the detailed art style, and every card has a background. 229 tests pass.
+- Every character is in the detailed art style, and every card has a background. 231 tests pass.
 
 - Clubman, Spear Thrower, Redcoat, Trebuchet and Cannon were added on 29 December 2026, from Ben's own picture. The version before is in `backups/2026-12-29-before-new-warriors`.
   - Trebuchet and Cannon are siege engines, which Ben wanted immovable, long range, strong, and with only 1 or 2 life. Nothing can move them once placed: not a push, a god or Saladin's ransom. They can still be hurt, routed, or captured by Cleopatra.
@@ -31,6 +31,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - They're in the Conquest armies of Genghis, Boudica, Marshal and Musashi.
   - Ben left the Poacher out for now: 1 coin, 2 strength, reaches both diagonals, 1 damage to a rival on either one.
   - Ben noticed their art looks a bit different. They have smaller heads, longer and more realistic faces, finer detail and duller colours than the rest.
+- Redcoat: changed at Ben's ask on 29 December 2026. He reaches two spaces ahead and none at the sides, and moves up a space at the start of each of his commander's turns until someone's in the way. He kept his 2 damage when played, and lost the bonus for friends beside him. With Flags he takes the space he's standing on, but only plants the rest when he's played. The version before is in `backups/2026-12-29-before-marching-redcoat`.
 - Opening hands: six cards each (`HAND` in `engine.ts`), plus the one drawn as each turn begins. Whoever goes first in Weather gets one more. Ben asked for it to go up from five on 29 December 2026. Going first still wins about half in every mode, and Conquest is as hard as before. The version before is in `backups/2026-12-29-before-bigger-hand`.
 
 ## How to carry on
@@ -78,7 +79,7 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 ## Balance now (Normal)
 
 - Strongest: Gladiator, about 62%. Weakest: Caesar, about 43%. Ben chose to leave both for now.
-- The five newest, over 1,600 matches each: Trebuchet 55%, Cannon 52%, Spear Thrower 50%, Clubman 48%, Redcoat 47%. In Weather the Spear Thrower is about 64%, level with the Viking. Conquest is about as hard as before.
+- The five newest, over 1,600 matches each: Trebuchet 55%, Cannon 52%, Spear Thrower 50%, Clubman 48%, Redcoat 47% (marching too, over 2,400). In Weather the marching Redcoat is about 41%. On 4 strength he'd be 50% and 43%. In Weather the Spear Thrower is about 64%, level with the Viking. Conquest is about as hard as before.
 - Scout 48%, Torchbearer 52%, Falconer 51%, Fencer 54%, over 1,200 matches each. In Weather, Scout 58% and Falconer 57%.
 - At 4 coin the computer players hardly ever chose the siege engines, so they cost 3.
 - Suggested fixes if he changes his mind: take away the Gladiator's attack every turn (57%), and give Caesar's Legionaries 2 strength (49%).

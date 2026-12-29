@@ -73,6 +73,7 @@ export type Ability =
   | { type: "prospect" } // on play: 1 coin for each empty space in reach that a rival could use
   | { type: "beacon"; amount: number } // allies on all four diagonals gain strength
   | { type: "swoop"; amount: number } // on play: damages the nearest rival on either diagonal ahead, however far
+  | { type: "advance" } // every turn: moves up a space if it's empty
   | { type: "turnWeather" }; // on play: flip the next day's weather
 
 export type Homeland = "castle" | "classical" | "highland" | "palace" | "egypt" | "japan" | "china" | "steppe" | "korea" | "spain" | "avalon" | "sea";
@@ -154,6 +155,7 @@ export type GameEvent =
   | { type: "stole"; side: Side; amount: number }
   | { type: "income"; side: Side; amount: number }
   | { type: "skirmish"; side: Side; blows: { from: number; to: number }[]; mended: number[] } // warriors who keep going, at the start of a turn
+  | { type: "advanced"; side: Side; from: number; to: number } // moved up at the start of a turn
   | { type: "rose"; side: Side; card: string; cell: number; /** Where the surgeon who saved them is standing, if they didn't do it alone. */ by?: number } // brought down to 0, and got back up
   | { type: "plundered"; side: Side; card: string } // a card taken from the other hand
   | { type: "answered"; from: number; to: number } // a blow struck back at an attacker, or with someone's last breath

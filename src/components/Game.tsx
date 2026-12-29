@@ -432,7 +432,7 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
                 )}
                 {impact?.played && impact.reach.includes(i) && <i key={`f${game.ply}`} className={`flash ${impact.played.side}`} />}
                 {rose.has(i) && <i key={`r${match.history.length}${!!aimed}`} className={`chip ${aimed ? "still" : ""}`}>{rose.get(i)}</i>}
-                {delta.has(i) && !rose.has(i) && <Chip key={`c${match.history.length}${!!aimed}`} effect={delta.get(i)!} still={!!aimed} swapped={!!(forecast ?? impact)?.invoked} />}
+                {delta.has(i) && !rose.has(i) && <Chip key={`c${match.history.length}${!!aimed}`} effect={delta.get(i)!} still={!!aimed} swapped={!(forecast ?? impact)?.played} />}
                 {routed.has(i) && <i key={`s${match.history.length}${!!aimed}`} className={`chip down gone ${aimed ? "still" : ""}`}>{removal((forecast ?? impact)!.routed.find((s) => s.cell === i)!)}</i>}
                 {(forecast ?? impact)?.turned.some((t) => t.cell === i) && <i key={`t${match.history.length}${!!aimed}`} className={`chip ${aimed ? "still" : ""}`}>Turned</i>}
                 {held.has(i) && !delta.has(i) && <i key={`h${match.history.length}${!!aimed}`} className={`chip ${aimed ? "still" : ""}`}>Held</i>}
@@ -585,7 +585,7 @@ function effectsText({ played, invoked, moved, effects, turned, routed, held, ro
   // Warriors only move by being shoved, unless a god had something to do with it.
   const shift = (cell: number) => {
     const from = moved.find((m) => m.cell === cell)?.from ?? cell;
-    return !invoked ? "is pushed back" : invoked.as === "thor" ? "is knocked back" : invoked.as === "mars" ? "moves up"
+    return !invoked ? (played ? "is pushed back" : "marches forward") : invoked.as === "thor" ? "is knocked back" : invoked.as === "mars" ? "moves up"
       : colOf(from) === colOf(cell) ? "changes places" : `ends up on road ${colOf(cell) + 1}`;
   };
   const parts = routed.map((s) => `${whose(s)} is ${s.home && !s.fell ? "sent home" : s.fell ? "defeated" : "routed"}. `);
@@ -613,7 +613,7 @@ function skirmishText(after: GameState, before: GameState, impact: Changes, riva
   if (e?.type !== "skirmish") return "";
   const names = [...new Set(e.blows.map((b) => warrior(before.board[b.from]!.card).name))];
   const whose = e.side === "you" ? "Your" : `${rival}'s`;
-  const who = names.length ? `${whose} ${new Intl.ListFormat("en-GB").format(names)} ${names.length > 1 ? "strike" : "strikes"}. ` : `${whose} Priest heals. `;
+  const who = names.length ? `${whose} ${new Intl.ListFormat("en-GB").format(names)} ${names.length > 1 ? "strike" : "strikes"}. ` : e.mended.length ? `${whose} Priest heals. ` : "";
   return who + effectsText(impact, rival);
 }
 

@@ -387,7 +387,7 @@ function startTurn(s: GameState): GameState {
   const field = [...board], events = [...begun.events], hands = { ...begun.hands };
   bury(field, events, hands, groundOf(s), begun.events.length);
   const ready = field.every((p, i) => p === board[i]) ? begun : { ...begun, board: field, events, hands, ...(begun.gods && { gods: mourn(begun.gods, events.slice(begun.events.length)) }) };
-  return blows(ready).length || mends(ready).length ? { ...ready, skirmish: true } : ready;
+  return blows(ready).length || mends(ready).length || advance([...ready.board], side, groundOf(ready)).length ? { ...ready, skirmish: true } : ready;
 }
 
 /** Everyone who's about to strike because it's the start of their commander's turn, and who they'll hit. Nobody fights while bogged down. */
@@ -417,6 +417,20 @@ export function blows(s: GameState): { from: number; to: number; amount: number 
   });
 }
 
+/** Moves everyone who marches up a space, if there's room. Whoever is furthest forward goes first, to make way for the ones behind. */
+function advance(board: Cell[], side: Side, ground: Ground): { from: number; to: number }[] {
+  const cells = board.map((_, i) => i);
+  return (side === "you" ? cells : cells.reverse()).flatMap((from) => {
+    const p = board[from];
+    if (p?.side !== side || onGround(p.card, ground).ability?.type !== "advance" || isBogged(board, p, from, ground)) return [];
+    const to = step(from, [0, 1], side, board);
+    if (to === null || board[to]) return [];
+    board[to] = p;
+    board[from] = null;
+    return [{ from, to }];
+  });
+}
+
 /** Everyone who's about to get strength back from a healer, and how much. */
 function mends(s: GameState): { cell: number; amount: number }[] {
   const side = turnOf(s), ground = groundOf(s);
@@ -431,7 +445,7 @@ function mends(s: GameState): { cell: number; amount: number }[] {
   });
 }
 
-/** The start of a turn: healers heal, then everyone who keeps attacking strikes at the same moment. */
+/** The start of a turn: healers heal, everyone who keeps attacking strikes at the same moment, then whoever is left marches. */
 function skirmish({ skirmish: _, ...s }: GameState): GameState {
   const side = turnOf(s), ground = groundOf(s);
   const board = [...s.board], hands = { ...s.hands };
@@ -453,6 +467,11 @@ function skirmish({ skirmish: _, ...s }: GameState): GameState {
     }
   }
   bury(board, events, hands, ground);
+  const since = events.length;
+  const moves = advance(board, side, ground);
+  events.push(...moves.map((m) => ({ type: "advanced" as const, side, ...m })));
+  // Marching can take someone out of a friend's reach, or into a rival's.
+  if (moves.length) bury(board, events, hands, ground, since);
   return { ...s, board, hands, events, ...(s.gods && { gods: mourn(s.gods, events) }) };
 }
 

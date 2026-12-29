@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { battle } from "@/game/battle";
 import { cues } from "@/game/cues";
-import { newGame, reduce, settled } from "@/game/engine";
+import { newGame, raiseFlags, reduce, settled } from "@/game/engine";
 import { godTargets } from "@/game/powers";
 import type { Cell, GameState, Side } from "@/game/types";
 import { duelText, skillText, warrior } from "@/game/warriors";
@@ -44,6 +44,26 @@ describe("the new recruits", () => {
   it("Redcoat fires straight ahead", () => {
     expect(left(play("redcoat", put([at(2, 1), "samurai", "rival", 4])).after, at(2, 1))).toEqual([2]);
   });
+  it("Redcoat marches a space at the start of each of your turns, until someone is in the way", () => {
+    const pass = (s: GameState) => settled(reduce(s, { type: "PASS" }));
+    const { after } = play("redcoat", put([at(0, 1), "king", "rival", 9]));
+    const one = pass(after), two = pass(pass({ ...one, passes: 0 }));
+    expect([after, one, two].map((s) => s.board.findIndex((p) => p?.card === "redcoat"))).toEqual([at(3, 1), at(2, 1), at(1, 1)]);
+    const waiting = reduce({ ...after, passes: 0 }, { type: "PASS" });
+    expect([waiting.skirmish, battle(waiting, settled(waiting))]).toEqual([true, [{ type: "march", cell: at(2, 1), side: "you", rows: 1 }]]);
+    const stuck = pass(pass({ ...two, passes: 0 }));
+    expect([stuck.board[at(1, 1)]?.card, stuck.events[0]?.type]).toEqual(["redcoat", "passed"]);
+  });
+  it("Redcoats march in step, can march into a pike, and take the flag they stand on", () => {
+    const start = (board: Cell[]): GameState => ({ ...newGame(1, "rival", "normal"), board, hands: { you: [], rival: [] } });
+    const go = (s: GameState) => settled(reduce(s, { type: "PASS" }));
+    const gap = go(start(put([at(3, 1), "redcoat", "you", 3], [at(3, 0), "gladiator", "you", 2], [at(2, 0), "camp-cook", "rival", 1], [at(3, 2), "redcoat", "you", 3], [at(2, 2), "redcoat", "you", 3])));
+    expect([at(2, 1), at(2, 2), at(1, 2), at(3, 2)].map((x) => gap.board[x]?.card ?? null)).toEqual(["redcoat", "redcoat", "redcoat", null]);
+    const doomed = go(start(put([at(3, 1), "redcoat", "you", 2], [at(1, 1), "pikeman", "rival", 1])));
+    expect([doomed.board[at(2, 1)], doomed.events.some((e) => e.type === "fell" && e.routed)]).toEqual([null, true]);
+    const flags = go(raiseFlags(start(put([at(3, 1), "redcoat", "you", 3], [at(1, 1), "viking", "rival", 2]))));
+    expect(flags.flags![at(2, 1)]).toBe("you");
+  });
   it("Trebuchet lobs over whoever is in front", () => {
     const { before, after } = play("trebuchet", put([at(2, 1), "samurai", "rival", 4], [at(1, 1), "knight", "rival", 9], [at(0, 1), "king", "rival", 9]));
     const hit = warrior("trebuchet").jab!.amount;
@@ -60,6 +80,7 @@ describe("the new recruits", () => {
   it("say what they do", () => {
     expect(skillText(warrior("spear-thrower"))).toMatch(/^When played, does \d damage to a rival two spaces ahead\.$/);
     expect(skillText(warrior("trebuchet"))).toMatch(/to rivals two and three spaces ahead\. Can't be moved\.$/);
+    expect(skillText(warrior("redcoat"))).toBe("When played, does 2 damage to a rival straight ahead. Each turn, moves forward a space until someone blocks the way.");
     expect(skillText(warrior("cannon"))).toMatch(/however far away\. Can't be moved\.$/);
     expect(duelText(warrior("cannon"))).toBe("Each turn, hits the first rival up the road for 1.");
   });

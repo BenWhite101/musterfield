@@ -81,6 +81,8 @@ Over 4,000 matches between two Eddas, every starting god won between 43% and 58%
 
 Warriors with a `duel` strike at the start of each of their commander's turns, and a Priest heals at the same moment. That's a step of its own: when a turn begins with something due, `startTurn` sets `skirmish: true`, and the `SKIRMISH` action plays it out. The screen sends it by itself after a pause, so you can see what happened, and `settled(state)` does it straight away for the computer player and the tests. Any other action settles it first. Heavy warriors don't strike while bogged down.
 
+Whoever has the `advance` ability, like the Redcoat, then moves up a space if it's empty. Everyone's blows land first, so he can step into the space of a rival who has just fallen.
+
 ## Defeat
 
 Any warrior showing 0 leaves the field at the end of the move (`bury` in `engine.ts`), and the space opens up. If damage did it they're defeated, and if they still have strength of their own but are being held back they're routed. Heavy warriors bogged down in mud are the exception, and stay. Own strength can go below 0, so a friend's bonus only ever saves someone by as much as it's worth. Each loss is a `fell` event, which is what the screen, the sounds and Hades all read.

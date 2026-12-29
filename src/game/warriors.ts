@@ -85,7 +85,7 @@ export const WARRIORS: readonly Warrior[] = [
   w(67, "Conquistador", "heavy", 3, 3, [F, FL, FR], "Asked about the gold before he said hello.", { type: "prospect" }),
   { ...w(74, "Clubman", "steady", 2, 3, [F, L], "Had one idea. It was a good one.", { type: "push" }), jab: { amount: 1, at: [F] } },
   { ...w(75, "Spear Thrower", "nimble", 2, 2, [F, FR], "Added a stick to the spear. The spear went twice as far.", undefined, { strength: 1 }), jab: { amount: 3, at: [FF] } },
-  { ...w(76, "Redcoat", "steady", 3, 3, [L, R, F], "Can be seen from three counties away. That's the idea.", { type: "phalanx", amount: 1 }), jab: { amount: 2, at: [F] } },
+  { ...w(76, "Redcoat", "steady", 3, 3, [F, FF], "Can be seen from three counties away. That's the idea.", { type: "advance" }), jab: { amount: 2, at: [F] } },
   { ...w(77, "Trebuchet", "heavy", 3, 2, [F, L, R], "Took a week to build. The wall took a second."), jab: { amount: 4, at: [FF, FFF] }, rooted: true },
   { ...w(78, "Cannon", "heavy", 3, 1, [F, FF], "Nobody argues with it twice.", { type: "snipe", amount: 4 }), duel: { amount: 1, far: true }, rooted: true },
   w(79, "Scout", "nimble", 1, 1, [FL, FR, FF], "Saw it first. Told everyone about it second."),
@@ -263,6 +263,7 @@ export function abilityText(a: Ability | undefined): string | null {
     case "prospect": return "When played, gain 1 coin for each empty space in reach that your rival could deploy to.";
     case "beacon": return `Your warriors on the four diagonals around him gain ${a.amount} strength.`;
     case "swoop": return `When played, does ${a.amount} damage to the nearest rival on either diagonal ahead, however far away.`;
+    case "advance": return "Each turn, moves forward a space until someone blocks the way.";
     case "turnWeather": return "When played, flips the next day's weather. In a Downpour, flips today's.";
   }
 }

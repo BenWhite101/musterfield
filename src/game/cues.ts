@@ -42,6 +42,7 @@ export function cues(before: GameState, after: GameState): TimedCue[] {
     if (firing) add("cannon", 0.14);
     if (shooting) add("arrow", 0.14);
     if (began.mended.length) add("sun", 0.2);
+    if (after.events.some((e) => e.type === "advanced")) add("roll", 0.05);
     if (held.length) add("shield", 0.34);
     if (after.events.some((e) => e.type === "answered")) add("clash", 0.5);
     if (routed.length) add("rout", 0.2);

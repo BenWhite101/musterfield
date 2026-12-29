@@ -58,6 +58,7 @@ export function battle(before: GameState, after: GameState): BattleFx[] {
       for (const to of at) fx.push(what ? { type: "shot", what, from, to, held: safe.has(to) } : { type: "blow", to, held: safe.has(to) });
     }
     for (const cell of began.mended) fx.push({ type: "cheer", cell });
+    for (const e of after.events) if (e.type === "advanced" && after.board[e.to]) fx.push({ type: "march", cell: e.to, side: e.side, rows: 1 });
     fx.push(...now.routed.map(fall));
     return [...fx, ...answers, ...risen];
   }
