@@ -1,5 +1,4 @@
 :root {
-  --tufts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='34'%3E%3Cpath d='M6 12l3-6 2 6 3-5 1 5M24 28l3-6 2 6 3-5 1 5' fill='none' stroke='%235c9230' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   --page: #f2bd2c; --night: #23253f; --paper: #fffdf4; --ink: #191a2c;
   --grass: #7fb54a; --mud: #87603f; --glow: #ffe65c;
   --you: #1d55c4; --rival: #cf2436;
@@ -131,8 +130,11 @@ img.art { object-fit: contain; object-position: bottom; pointer-events: none; }
 .totals .you.holds { background: var(--you); color: #fff; } .totals .rival.holds { background: var(--rival); color: #fff; }
 .field { display: grid; gap: 5px; }
 .grid { position: relative; overflow: hidden; display: grid; grid-template: repeat(var(--deep), var(--cell)) / repeat(5, minmax(0, 1fr)); gap: 3px; border-radius: 8px; }
-.cell { position: relative; background: var(--grass); overflow: hidden; padding: 4px; }
-.cell::before { content: ""; position: absolute; inset: 0; background: var(--tufts); }
+/* One painted tile of grass that joins up with itself, laid across the whole field so each space shows a different patch. */
+.cell { --col: 0; --row: 0; position: relative; background: url("/field/grass.webp") calc(var(--cell) * var(--col) * -1) calc(var(--cell) * var(--row) * -1) / calc(var(--cell) * 2.5) var(--grass); background-blend-mode: var(--blend, normal); overflow: hidden; padding: 4px; }
+.cell:nth-child(5n + 2) { --col: 1; } .cell:nth-child(5n + 3) { --col: 2; } .cell:nth-child(5n + 4) { --col: 3; } .cell:nth-child(5n + 5) { --col: 4; }
+.cell:nth-child(n + 6) { --row: 1; } .cell:nth-child(n + 11) { --row: 2; } .cell:nth-child(n + 16) { --row: 3; } .cell:nth-child(n + 21) { --row: 4; }
+.cell::before { content: ""; position: absolute; inset: 0; }
 .cell::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .9s; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='40'%3E%3Cellipse cx='14' cy='12' rx='10' ry='4' fill='%23684629'/%3E%3Cellipse cx='34' cy='31' rx='9' ry='4' fill='%23684629'/%3E%3Cpath d='M9 11q4-3 9-1M30 30q4-3 8-1' stroke='%23b6d3e6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M36 6l-3 9M8 24l-3 9M24 18l-2 7' stroke='%23b6d3e6' stroke-width='1.500' stroke-linecap='round'/%3E%3C/svg%3E") var(--mud); }
 .cell.muddy::after { opacity: 1; }
 .cell.open { cursor: pointer; box-shadow: inset 0 0 0 4px var(--glow); }
@@ -150,6 +152,8 @@ img.art { object-fit: contain; object-position: bottom; pointer-events: none; }
 .claim.rival.shared { clip-path: polygon(0 0, 100% 0, 100% 100%); }
 /* With flags a space only ever belongs to one side. Yours are pointed and theirs are forked, so colour isn't the only clue. */
 .claim.flag { box-shadow: inset 0 0 0 3px var(--who); background: color-mix(in srgb, var(--who) 24%, transparent); }
+/* A light red over the grass looks like mud, so a rival's ground is tinted more strongly. */
+.claim.rival.flag { background: color-mix(in srgb, var(--who) 46%, transparent); }
 .claim.flag::after { inset: 0; width: auto; height: auto; margin: auto; width: 26px; height: 30px; border: 0; border-radius: 0; rotate: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 32'%3E%3Cpath d='M6 3V30' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M7 4L26 11L7 18Z' fill='%231d55c4' stroke='%23fff' stroke-width='2.500' stroke-linejoin='round'/%3E%3Cpath d='M6 3V30' stroke='%23241a10' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 50% / contain no-repeat; transform-origin: 20% 100%; animation: plant .45s .25s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .claim.rival.flag::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 32'%3E%3Cpath d='M6 3V30' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M7 4H26L20 11L26 18H7Z' fill='%23cf2436' stroke='%23fff' stroke-width='2.500' stroke-linejoin='round'/%3E%3Cpath d='M6 3V30' stroke='%23241a10' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
 @keyframes plant { from { transform: translateY(-14px) scale(.4); opacity: 0; } }
@@ -394,7 +398,7 @@ body:has(.pantheon) { background: #15102a radial-gradient(130vw 900px at 50% 0, 
 
 /* Mythology mode: the same field, after dark. */
 body:has(.match.mythology) { background: #15102a radial-gradient(130vw 900px at 50% 0, #3d2d74, transparent 75%) no-repeat; }
-.match.mythology { --tufts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='34'%3E%3Cpath d='M6 12l3-6 2 6 3-5 1 5M24 28l3-6 2 6 3-5 1 5' fill='none' stroke='%232f6b4d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); --page: #1d1638; --grass: #4c8a63; color: #fff; }
+.match.mythology { --page: #1d1638; --grass: #b0cde0; --blend: multiply; color: #fff; }
 .mythology .btn:not(.main) { background: #44367a; } .mythology .btn.main { --ring: inset 0 0 0 2px #7ea6ff; }
 .mythology .btn.main.call { background: #ffd84a; color: var(--ink); --ring: 0 0 #0000; } .mythology .call:disabled { opacity: 1; background: #44367a; color: #ffe9a8; }
 .mythology .panel h3, .mythology .result h2 { color: #ffd84a; }

@@ -31,6 +31,7 @@ No accounts, keys or database needed. To deploy, push to GitHub and import the r
 - `src/game/warriors.ts`: the 73 warriors, 22 of them legendary. Abilities are typed data. The main numbers are for Normal mode, and `weather` holds what changes in Weather mode.
 - `src/game/changes.ts`: compares the board before and after a move, for the chips, map and summaries.
 - `public/home/`: the logo, its lettering, and the title screen pictures, one for tall screens and one for wide.
+- `public/field/grass.webp`: the painted grass on the field, 512 by 512. It joins up with itself on every side, and `.cell` in `globals.css` lays it across the whole field, so each space shows a different patch. Mythology tints the same picture for night.
 - `public/warriors/`: warrior pictures as square, transparent WebP files. `src/components/portraits.ts` lists who has one.
 - `src/game/cues.ts` decides which sounds a move makes, and `src/components/synth.ts` makes them. `src/components/music.ts` plays the background music live. There are no audio files.
 - `src/game/battle.ts` works out what to animate after a move, and `src/components/Battle.tsx` draws it.
