@@ -33,6 +33,10 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - Ben noticed their art looks a bit different. They have smaller heads, longer and more realistic faces, finer detail and duller colours than the rest.
 - Redcoat: changed at Ben's ask on 29 December 2026. He reaches two spaces ahead and none at the sides, and moves up a space at the start of each of his commander's turns until someone's in the way. He kept his 2 damage when played, and lost the bonus for friends beside him. With Flags he takes the space he's standing on, but only plants the rest when he's played. The version before is in `backups/2026-12-29-before-marching-redcoat`.
 - Opening hands: six cards each (`HAND` in `engine.ts`), plus the one drawn as each turn begins. Whoever goes first in Weather gets one more. Ben asked for it to go up from five on 29 December 2026. Going first still wins about half in every mode, and Conquest is as hard as before. The version before is in `backups/2026-12-29-before-bigger-hand`.
+- Coin costs: changed on 29 December 2026, because nearly everyone cost 2 or 3. The version before is in `backups/2026-12-29-before-coin-changes`.
+  - Up to 4 coin: Gladiator (same strength), Centurion (strength 5 to 7), Lancer and Knight (3 to 5). Down to 2 coin: Horse Archer and Shinobi. In Weather, Centurion now has 6 and Lancer 3.
+  - The 60 standard warriors are now 7 at 1 coin, 24 at 2, 20 at 3 and 9 at 4.
+  - In the basics tutorial, the Spear Thrower took the Musketeer's part, so the Centurion can still be afforded.
 
 ## How to carry on
 
@@ -78,13 +82,15 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 
 ## Balance now (Normal)
 
-- Strongest: Gladiator, about 62%. Weakest: Caesar, about 43%. Ben chose to leave both for now.
+- Weakest: Caesar, about 43%. Ben chose to leave him for now. Gladiator was the strongest at about 60%, until he went up to 4 coin.
+- After the coin changes, Normal: all six changed cards sit between 48% and 54%. In Weather, 4 coin cards are rarely played (Centurion 46%, Lancer, Knight and Gladiator 45%), and Horse Archer is about 57%. Flags and the tall field play as before.
+- After the coin changes, Conquest is a bit harder: a player as good as Edda finishes Easy about 53% of the time, down from about 62% (over 1,100 runs each), and Normal about 6%, down from 8% (500 runs, so may be chance).
 - The five newest, over 1,600 matches each: Trebuchet 55%, Cannon 52%, Spear Thrower 50%, Clubman 48%, Redcoat 47% (marching too, over 2,400). In Weather the marching Redcoat is about 41%. On 4 strength he'd be 50% and 43%. In Weather the Spear Thrower is about 64%, level with the Viking. Conquest is about as hard as before.
 - Scout 48%, Torchbearer 52%, Falconer 51%, Fencer 54%, over 1,200 matches each. In Weather, Scout 58% and Falconer 57%.
 - At 4 coin the computer players hardly ever chose the siege engines, so they cost 3.
-- Suggested fixes if he changes his mind: take away the Gladiator's attack every turn (57%), and give Caesar's Legionaries 2 strength (49%).
+- Suggested fixes if he changes his mind: give Caesar's Legionaries 2 strength (49%).
 - Tam was made easier on 28 December 2026: `wobble` in `src/game/ai.ts` went from 1.6 to 2.8. A player as good as the old Tam now beats him about 58% of the time in Normal and Mythology and 66% in Weather, up from about half. Edda, Osric and Conquest are unchanged. The version before is in `backups/2026-12-28-before-easier-tam`.
-- Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 6 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
+- Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 5 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
 - Tall field on: going first wins about half in every mode. Mythology matches get long (about 49 turns, against 37). Cards haven't been rebalanced for it.
 - Flags on: going first wins about half in Normal, about 20% of matches are won by 15 or more, and Conquest is as hard as before. Cards haven't been rebalanced for it.
 
@@ -96,7 +102,6 @@ Ben pencilled these in on 28 December 2026. The game hasn't changed. Percentages
 
 | Card | Change | Now | After |
 | --- | --- | --- | --- |
-| Gladiator | Cost 3 to 4 | 62% | 53% |
 | Herald | Strength 2 to 3 | 44% | 50% |
 | Privateer | Strength 3 to 4 | 46% | 50% |
 | Hussar | Strength 5 to 6 | 46% | 51% |

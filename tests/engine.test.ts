@@ -154,7 +154,7 @@ describe("the second muster", () => {
     it("goes to the strongest when two fall at once", () => {
       const { after } = play("cannoneer", put([at(2, 0), "squire", "rival", 1], [at(1, 1), "field-surgeon", "rival", 2], [at(2, 2), "viking", "rival", 1]), at(3, 1));
       expect(left(after, at(2, 0), at(2, 2))).toEqual([undefined, undefined]);
-      const row = play("yi-sun-sin", put([at(2, 0), "squire", "rival", 1], [at(2, 1), "centurion", "rival", 5], [at(2, 2), "knight", "rival", 1], [at(2, 3), "field-surgeon", "rival", 3], [at(2, 4), "samurai", "rival", 1])).after;
+      const row = play("yi-sun-sin", put([at(2, 0), "squire", "rival", 1], [at(2, 1), "centurion", "rival", 5], [at(2, 2), "musketeer", "rival", 1], [at(2, 3), "field-surgeon", "rival", 3], [at(2, 4), "samurai", "rival", 1])).after;
       expect(left(row, at(2, 2), at(2, 4), at(2, 3))).toEqual([undefined, 1, 1]);
     });
   });
@@ -276,11 +276,11 @@ describe("Mythology mode", () => {
     expect(strengthReports(after.board, "fair")[at(0, 1)]!.reasons).toEqual([{ from: "cursed", amount: -1 }]);
     const theirs = { ...reduce(after, { type: "PASS" }), hands: { you: [], rival: ["knight"] }, coin: { you: 6, rival: 6 } };
     const later = reduce(theirs, { type: "PLAY_CARD", card: "knight", cell: [...openCells(theirs.board, "rival", "knight")].find((x) => x % COLS === 1)! });
-    expect(later.board.find((p) => p?.card === "knight")).toMatchObject({ strength: 2, cursed: 1 });
+    expect(later.board.find((p) => p?.card === "knight")).toMatchObject({ strength: 4, cursed: 1 });
   });
   it("Brigid heals everyone and strengthens your next warrior", () => {
     const { after } = call("brigid", put([at(3, 0), "samurai", "you", 1], [at(2, 4), "knight", "you", 1]));
-    expect([...left(after, at(3, 0), at(2, 4)), after.forge?.you]).toEqual([4, 3, 2]);
+    expect([...left(after, at(3, 0), at(2, 4)), after.forge?.you]).toEqual([4, 5, 2]);
   });
   it("Perun splits armour", () => {
     expect(left(call("perun", put([at(0, 1), "centurion", "rival", 5]), { cell: at(0, 1) }).after, at(0, 1))).toEqual([null]);
@@ -314,7 +314,7 @@ describe("Mythology mode", () => {
     const played = reduce(after, { type: "PLAY_CARD", card: "knight", cell: at(2, 1) });
     expect(left(played, at(1, 1))).toEqual([null]);
     expect(played.gods!.leap.you).toBe(false);
-    expect(played.coin.you).toBe(4); // 3 coin, less 1
+    expect(played.coin.you).toBe(3); // 4 coin, less 1
   });
   it("skills that build on themselves work twice", () => {
     const twice = (card: string, board: Cell[], cell: number) => reduce(call("sun-wukong", board, {}, { hands: { you: [card], rival: [] }, coin: { you: 6, rival: 0 } }).after, { type: "PLAY_CARD", card, cell });
@@ -361,7 +361,7 @@ describe("Mythology mode", () => {
   });
   it("Shennong heals someone and sets their skill off again", () => {
     const board = put([at(2, 1), "knight", "you", 1], [at(1, 1), "samurai", "rival", 4], [at(3, 4), "war-elephant", "you", 7], [at(3, 0), "camp-cook", "you", 1]);
-    expect(left(call("shennong", board, { cell: at(2, 1) }).after, at(2, 1), at(1, 1))).toEqual([3, 2]);
+    expect(left(call("shennong", board, { cell: at(2, 1) }).after, at(2, 1), at(1, 1))).toEqual([5, 2]);
     const cook = call("shennong", board, { cell: at(3, 0) }, { coin: { you: 1, rival: 1 } });
     expect(cook.after.coin.you).toBe(2);
     const targets = godTargets(holding("shennong", board)).map((t) => t.cell);
@@ -1144,7 +1144,7 @@ describe("the second ten", () => {
   });
   it("Mamluk gives as good as he gets, from new arrivals and old enemies alike", () => {
     const { before, after } = go("knight", put([at(2, 1), "mamluk", "rival", 3]));
-    expect(left(after, at(2, 1), at(3, 1))).toEqual([1, 1]);
+    expect(left(after, at(2, 1), at(3, 1))).toEqual([1, 3]);
     expect(battle(before, after)).toContainEqual({ type: "blow", to: at(3, 1), held: false, late: true });
     expect(left(go("longbowman", put([at(2, 1), "mamluk", "rival", 3])).after, at(2, 1), at(3, 1))).toEqual([2, null]);
     expect(left(go("viking", put([at(2, 2), "mamluk", "rival", 3])).after, at(2, 2), at(3, 1))).toEqual([3, 2]); // never touched him
@@ -1163,11 +1163,11 @@ describe("the second ten", () => {
   });
   it("Spartan takes a piece of someone with him, however he goes", () => {
     const board = put([at(2, 1), "spartan", "rival", 2], [at(1, 1), "viking", "rival", 2]);
-    const { before, after } = go("knight", board);
+    const { before, after } = go("sapper", board);
     expect(left(after, at(2, 1), at(3, 1), at(1, 1))).toEqual([null, null, 2]);
-    expect(changes(before, after).routed.map((r) => r.card).sort()).toEqual(["knight", "spartan"]);
+    expect(changes(before, after).routed.map((r) => r.card).sort()).toEqual(["sapper", "spartan"]);
     expect(left(go("shinobi", board).after, at(2, 1), at(3, 1))).toEqual([null, null]);
-    expect(left(go("centurion", put([at(2, 1), "spartan", "rival", 3])).after, at(3, 1))).toEqual([5]);
+    expect(left(go("centurion", put([at(2, 1), "spartan", "rival", 3])).after, at(3, 1))).toEqual([7]);
   });
   it("Conquistador is paid for every space he can take off someone", () => {
     const board = put([at(1, 0), "viking", "rival", 2], [at(1, 1), "viking", "rival", 2]);
@@ -1320,7 +1320,7 @@ describe("the tutorial", () => {
     expect(after("He's taken").board[2]!.strength).toBe(2);
     expect(after("Tam's turn again").coin.you).toBe(3); // one short of Joan
     expect(roads(after("Purple").board, "fair")[0]).toMatchObject({ you: 2, rival: 2, holder: null });
-    // The Slinger is defeated, and the Musketeer answers in kind from the space he left.
+    // The Slinger is defeated, and the Spear Thrower answers in kind from the space he left.
     const hit = after("Tam won't wait");
     expect([hit.board[17], row(hit)[2]]).toEqual([null, "rival"]);
     const back = after("Joan can wait");
@@ -1332,7 +1332,7 @@ describe("the tutorial", () => {
     expect([after("Now he's").board[18], row(after("Now he's"))[3]]).toEqual([null, "rival"]);
     expect([row(after("That's a fight"))[0], ...row(after("Saving again")).slice(0, 2)]).toEqual(["tie", "you", "you"]);
     const oda = after("Look out");
-    expect([row(oda)[4], oda.events.some((e) => e.type === "held" && e.card === "centurion")]).toEqual(["rival", true]);
+    expect([row(oda)[4], oda.events.some((e) => e.type === "held" && e.card === "centurion")]).toEqual(["you", true]);
     expect([after("Oda").board[9]!.strength, row(after("Oda"))]).toEqual([3, ["you", "you", "you", "rival", "you"]]);
     // He is hit again as each of your turns starts, while Tam passes.
     expect(["Over to", "That's once"].map((w) => after(w).board[9]!.strength)).toEqual([2, 1]);
