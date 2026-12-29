@@ -11,7 +11,7 @@ export const DAYS = 4;
 export const TURNS_PER_DAY = 4; // two each
 export const LAST_PLY = DAYS * TURNS_PER_DAY;
 export const MAX_COIN = 6;
-const HAND = 5;
+const HAND = 6;
 /** In Mythology mode the gods offer a favour each time both sides have had this many turns. */
 export const FAVOUR_TURNS = 4;
 /** How much less a warrior costs when Sun Wukong carries them. */
@@ -194,8 +194,9 @@ export interface StrengthReport {
 }
 
 const BESIDE: readonly Offset[] = [[-1, 0], [1, 0]];
+const DIAGONAL: readonly Offset[] = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
 const AROUND: readonly Offset[] = [...BESIDE, [0, 1], [0, -1]];
-const TOUCHING: readonly Offset[] = [...AROUND, [-1, 1], [1, 1], [-1, -1], [1, -1]];
+const TOUCHING: readonly Offset[] = [...AROUND, ...DIAGONAL];
 
 /** What a warrior has before any damage: their own strength, plus anything they were given for good. */
 export const unhurt = (p: Placed, ground: Ground) =>
@@ -282,6 +283,7 @@ export function strengthReports(board: Cell[], weather: Ground): (StrengthReport
       for (const { cell } of seated) reports[cell]!.reasons.push({ from: p, amount: a.amount });
       if (seated.length) own.push({ from: "table", amount: seated.length * a.amount });
     }
+    if (a?.type === "beacon") for (const { cell } of alliesAt(board, i, p.side, DIAGONAL)) reports[cell]!.reasons.push({ from: p, amount: a.amount });
     if (a?.type === "uprising") {
       const joined = new Set(board.flatMap((q, j) => (q?.side === p.side && colOf(j) !== colOf(i) ? [colOf(j)] : []))).size;
       if (joined) own.push({ from: "uprising", amount: joined * a.amount });
@@ -300,6 +302,16 @@ export function strengthReports(board: Cell[], weather: Ground): (StrengthReport
     r.strength = Math.max(0, r.reasons.reduce((sum, x) => sum + x.amount, onGround(board[i]!.card, weather).strength));
   });
   return reports;
+}
+
+/** The rival a falcon goes for: the nearest on either diagonal ahead, and the stronger of two as near as each other. */
+export function preyOf(board: Cell[], cell: number, side: Side, ground: Ground): number | null {
+  const strength = strengthMap(board, ground);
+  for (let n = 1; n < rowsOf(board); n++) {
+    const [prey] = ([[-n, n], [n, n]] as const).map((o) => step(cell, o, side, board)).filter((x) => x !== null && board[x] && board[x].side !== side).sort((x, y) => strength[y!]! - strength[x!]!);
+    if (prey !== undefined) return prey;
+  }
+  return null;
 }
 
 export const strengthMap = (board: Cell[], weather: Ground): number[] =>
@@ -375,7 +387,7 @@ function startTurn(s: GameState): GameState {
   const field = [...board], events = [...begun.events], hands = { ...begun.hands };
   bury(field, events, hands, groundOf(s), begun.events.length);
   const ready = field.every((p, i) => p === board[i]) ? begun : { ...begun, board: field, events, hands, ...(begun.gods && { gods: mourn(begun.gods, events.slice(begun.events.length)) }) };
-  return blows(ready).length || mends(ready).length ? { ...ready, skirmish: true } : ready;
+  return blows(ready).length || mends(ready).length || advance([...ready.board], side, groundOf(ready)).length ? { ...ready, skirmish: true } : ready;
 }
 
 /** Everyone who's about to strike because it's the start of their commander's turn, and who they'll hit. Nobody fights while bogged down. */
@@ -388,6 +400,11 @@ export function blows(s: GameState): { from: number; to: number; amount: number 
       const x = step(from, o, side, s.board);
       return x !== null && s.board[x] && s.board[x].side !== side ? x : null;
     };
+    if (duel.diagonal) {
+      const strength = strengthMap(s.board, ground);
+      const [to] = DIAGONAL.map(foe).filter((x) => x !== null).sort((x, y) => strength[x]! - strength[y]!);
+      return to === undefined ? [] : [{ from, to, amount: duel.amount }];
+    }
     if (duel.all) return [foe([-1, 0]), foe([0, 1]), foe([1, 0])].flatMap((to) => (to === null ? [] : [{ from, to, amount: duel.amount }]));
     const ahead = Array.from({ length: duel.far ? rowsOf(s.board) - 1 : 1 }, (_, n) => step(from, [0, n + 1], side, s.board));
     const to = ahead.find((x) => x !== null && s.board[x] && s.board[x].side !== side);
@@ -397,6 +414,20 @@ export function blows(s: GameState): { from: number; to: number; amount: number 
     const strength = strengthMap(s.board, ground);
     const [beside] = BESIDE.map(foe).filter((x) => x !== null).sort((x, y) => strength[x]! - strength[y]!);
     return beside === undefined ? [] : [{ from, to: beside, amount: duel.amount }];
+  });
+}
+
+/** Moves everyone who marches up a space, if there's room. Whoever is furthest forward goes first, to make way for the ones behind. */
+function advance(board: Cell[], side: Side, ground: Ground): { from: number; to: number }[] {
+  const cells = board.map((_, i) => i);
+  return (side === "you" ? cells : cells.reverse()).flatMap((from) => {
+    const p = board[from];
+    if (p?.side !== side || onGround(p.card, ground).ability?.type !== "advance" || isBogged(board, p, from, ground)) return [];
+    const to = step(from, [0, 1], side, board);
+    if (to === null || board[to]) return [];
+    board[to] = p;
+    board[from] = null;
+    return [{ from, to }];
   });
 }
 
@@ -414,7 +445,7 @@ function mends(s: GameState): { cell: number; amount: number }[] {
   });
 }
 
-/** The start of a turn: healers heal, then everyone who keeps attacking strikes at the same moment. */
+/** The start of a turn: healers heal, everyone who keeps attacking strikes at the same moment, then whoever is left marches. */
 function skirmish({ skirmish: _, ...s }: GameState): GameState {
   const side = turnOf(s), ground = groundOf(s);
   const board = [...s.board], hands = { ...s.hands };
@@ -436,6 +467,11 @@ function skirmish({ skirmish: _, ...s }: GameState): GameState {
     }
   }
   bury(board, events, hands, ground);
+  const since = events.length;
+  const moves = advance(board, side, ground);
+  events.push(...moves.map((m) => ({ type: "advanced" as const, side, ...m })));
+  // Marching can take someone out of a friend's reach, or into a rival's.
+  if (moves.length) bury(board, events, hands, ground, since);
   return { ...s, board, hands, events, ...(s.gods && { gods: mourn(s.gods, events) }) };
 }
 
@@ -661,6 +697,9 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         damage(rivalAt([0, gap + 1]), a.amount + extra);
         break;
       }
+      case "swoop":
+        damage(preyOf(board, cell, side, ground), a.amount);
+        break;
       case "topple":
         damage(ahead, target && strengthMap(board, ground)[ahead!]! >= a.from ? a.big : a.amount);
         break;

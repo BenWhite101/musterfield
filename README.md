@@ -28,7 +28,7 @@ No accounts, keys or database needed. To deploy, push to GitHub and import the r
 ## Where things live
 
 - `src/game/types.ts` and `engine.ts`: the whole match is one `GameState`, and only `reduce()` changes it.
-- `src/game/warriors.ts`: the 78 warriors, 22 of them legendary. Abilities are typed data. The main numbers are for Normal mode, and `weather` holds what changes in Weather mode.
+- `src/game/warriors.ts`: the 82 warriors, 22 of them legendary. Abilities are typed data. The main numbers are for Normal mode, and `weather` holds what changes in Weather mode.
 - `src/game/changes.ts`: compares the board before and after a move, for the chips, map and summaries.
 - `public/home/`: the logo, its lettering, and the title screen pictures, one for tall screens and one for wide.
 - `public/field/grass.webp`: the painted grass on the field, 512 by 512. It joins up with itself on every side, and `.cell` in `globals.css` lays it across the whole field, so each space shows a different patch. Mythology tints the same picture for night.
@@ -81,6 +81,8 @@ Over 4,000 matches between two Eddas, every starting god won between 43% and 58%
 
 Warriors with a `duel` strike at the start of each of their commander's turns, and a Priest heals at the same moment. That's a step of its own: when a turn begins with something due, `startTurn` sets `skirmish: true`, and the `SKIRMISH` action plays it out. The screen sends it by itself after a pause, so you can see what happened, and `settled(state)` does it straight away for the computer player and the tests. Any other action settles it first. Heavy warriors don't strike while bogged down.
 
+Whoever has the `advance` ability, like the Redcoat, then moves up a space if it's empty. Everyone's blows land first, so he can step into the space of a rival who has just fallen.
+
 ## Defeat
 
 Any warrior showing 0 leaves the field at the end of the move (`bury` in `engine.ts`), and the space opens up. If damage did it they're defeated, and if they still have strength of their own but are being held back they're routed. Heavy warriors bogged down in mud are the exception, and stay. Own strength can go below 0, so a friend's bonus only ever saves someone by as much as it's worth. Each loss is a `fell` event, which is what the screen, the sounds and Hades all read.
@@ -105,10 +107,10 @@ GET /api/warriors/viking
 ## Add a warrior
 
 1. Add a line to `src/game/warriors.ts`.
-   A small attack on top of a skill is `jab`, as in `{ ...w(...), jab: { amount: 1, at: [F] } }`. One that repeats every turn is `duel: { amount: 1 }`, or with `far: true` it reaches the first rival up the road. `turns: true` lets them hit the weaker rival beside them when nobody is ahead, and `all: true` hits ahead, left and right together. `rooted: true` is for siege engines: nothing can push, blow, swap or carry them off their space, though they can still be hurt, routed or captured.
+   A small attack on top of a skill is `jab`, as in `{ ...w(...), jab: { amount: 1, at: [F] } }`. One that repeats every turn is `duel: { amount: 1 }`, or with `far: true` it reaches the first rival up the road. `turns: true` lets them hit the weaker rival beside them when nobody is ahead, `all: true` hits ahead, left and right together, and `diagonal: true` hits the weakest rival on any of the four diagonals. `rooted: true` is for siege engines: nothing can push, blow, swap or carry them off their space, though they can still be hurt, routed or captured.
 2. Save a square, see-through picture as `public/warriors/<id>.webp` and add the id to `src/components/portraits.ts`. Until then they show as a silhouette.
    Give them a scene in `src/game/eras.ts`, a place in at least one army in `src/game/conquest.ts`, and if they shoot, add them to `SHOOTS` in `battle.ts` and to `ARCHERS` or `GUNS` in `cues.ts`.
-3. Run `npm test` (update the count of 78) and `npm run balance`.
+3. Run `npm test` (update the count of 82) and `npm run balance`.
 
 The first drawings of the 29 redrawn warriors are kept in `design/first-warriors/`, and those of the 17 redrawn heroes in `design/first-heroes/`. Copy any of them into `public/warriors/` to bring them back.
 

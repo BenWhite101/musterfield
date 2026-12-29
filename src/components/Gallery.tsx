@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { KIND_RULE, roleOf, skillText, WARRIORS, weatherText } from "@/game/warriors";
+import { KIND_RULE, plainText, roleOf, skillText, WARRIORS, weatherText } from "@/game/warriors";
 import type { Warrior } from "@/game/types";
 import { WarriorArt } from "./art";
 import { CardFace, KeepsAt, look, ReachMap, reachWords, Role } from "./bits";
@@ -60,7 +60,7 @@ function About({ warrior: c, onClose, onStep }: { warrior: Warrior; onClose: () 
       </dl>
       <section>
         <h3>Skill <Role role={role} /></h3>
-        <p>{skillText(c) ?? (c.duel ? null : "No special skill, just strength.")} <KeepsAt warrior={c} /></p>
+        <p>{skillText(c) ?? (c.duel ? null : plainText(c))} <KeepsAt warrior={c} /></p>
       </section>
       <section className="where">
         <ReachMap reach={c.reach} />

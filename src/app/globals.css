@@ -481,6 +481,7 @@ body:has(.match.mythology) { background: #15102a radial-gradient(130vw 900px at 
 .arrow svg { width: 52px; overflow: visible; } .arrow .shaft { stroke: var(--ink); stroke-width: 4; } .arrow .head { fill: #dfe6ee; stroke: var(--ink); stroke-width: 2; } .arrow .feather { fill: var(--rival); stroke: var(--ink); stroke-width: 2; }
 .javelin svg { width: 58px; } .javelin .shaft { stroke-width: 3.4; stroke: #6b3a1c; } .javelin .feather { display: none; }
 .stone svg { width: 26px; } .stone circle { fill: #e9e4d6; stroke: var(--ink); stroke-width: 3; } .stone path { display: none; }
+.falcon svg { width: 46px; } .falcon path { fill: #7a5534; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .boulder svg { width: 34px; } .boulder circle { fill: #b9b09c; stroke: var(--ink); stroke-width: 2.5; } .boulder path { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
 .ball svg { width: 26px; } .ball circle { fill: var(--ink); } .ball path { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
 .puffs i { width: 26px; height: 26px; border-radius: 50%; opacity: 0; animation: puff .55s cubic-bezier(.1, .7, .3, 1); }

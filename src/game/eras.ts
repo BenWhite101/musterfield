@@ -11,8 +11,8 @@ const WHO: Partial<Record<Era | Homeland, readonly string[]>> = {
   ruins: ["hoplite", "spartan", "centurion", "gladiator", "net-fighter", "javelin-thrower"],
   desert: ["immortal", "war-elephant", "mamluk"],
   north: ["viking", "berserker", "shieldmaiden", "shaman"],
-  keep: ["knight", "squire", "crossbowman", "man-at-arms", "blacksmith", "bannerman", "trebuchet"],
-  kingdom: ["king", "queen", "herald", "longbowman", "pikeman", "halberdier", "lancer", "priest"],
+  keep: ["knight", "squire", "crossbowman", "man-at-arms", "blacksmith", "bannerman", "trebuchet", "torchbearer"],
+  kingdom: ["king", "queen", "herald", "longbowman", "pikeman", "halberdier", "lancer", "priest", "falconer"],
   harbour: ["landsknecht", "conquistador", "sapper", "winged-hussar", "paymaster", "quartermaster", "cannon"],
   farmland: ["peasant", "cavalier", "musketeer", "drummer", "field-surgeon", "camp-cook", "redcoat"],
   coast: ["privateer", "cannoneer"],
@@ -20,7 +20,8 @@ const WHO: Partial<Record<Era | Homeland, readonly string[]>> = {
   savanna: ["zulu-warrior", "agojie"],
   // Better matched by somewhere a hero comes from.
   japan: ["samurai", "shinobi"],
-  steppe: ["steppe-archer", "horse-archer"],
+  steppe: ["steppe-archer", "horse-archer", "scout"],
+  spain: ["fencer"],
   palace: ["janissary"],
 };
 

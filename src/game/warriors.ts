@@ -8,6 +8,8 @@ const R: Offset = [1, 0];
 const B: Offset = [0, -1];
 const FL: Offset = [-1, 1];
 const FR: Offset = [1, 1];
+const BL: Offset = [-1, -1];
+const BR: Offset = [1, -1];
 /** Everywhere from one space behind to two ahead, on three roads. */
 const HORDE: Offset[] = [2, 1, 0, -1].flatMap((f) => [-1, 0, 1].map((a): Offset => [a, f])).filter(([a, f]) => a || f);
 
@@ -83,9 +85,13 @@ export const WARRIORS: readonly Warrior[] = [
   w(67, "Conquistador", "heavy", 3, 3, [F, FL, FR], "Asked about the gold before he said hello.", { type: "prospect" }),
   { ...w(74, "Clubman", "steady", 2, 3, [F, L], "Had one idea. It was a good one.", { type: "push" }), jab: { amount: 1, at: [F] } },
   { ...w(75, "Spear Thrower", "nimble", 2, 2, [F, FR], "Added a stick to the spear. The spear went twice as far.", undefined, { strength: 1 }), jab: { amount: 3, at: [FF] } },
-  { ...w(76, "Redcoat", "steady", 3, 3, [L, R, F], "Can be seen from three counties away. That's the idea.", { type: "phalanx", amount: 1 }), jab: { amount: 2, at: [F] } },
+  { ...w(76, "Redcoat", "steady", 3, 3, [F, FF], "Can be seen from three counties away. That's the idea.", { type: "advance" }), jab: { amount: 2, at: [F] } },
   { ...w(77, "Trebuchet", "heavy", 3, 2, [F, L, R], "Took a week to build. The wall took a second."), jab: { amount: 4, at: [FF, FFF] }, rooted: true },
   { ...w(78, "Cannon", "heavy", 3, 1, [F, FF], "Nobody argues with it twice.", { type: "snipe", amount: 4 }), duel: { amount: 1, far: true }, rooted: true },
+  w(79, "Scout", "nimble", 1, 1, [FL, FR, FF], "Saw it first. Told everyone about it second."),
+  w(80, "Torchbearer", "steady", 1, 1, [F, FR], "Everyone wants to stand near him. Not too near.", { type: "beacon", amount: 1 }),
+  w(81, "Falconer", "nimble", 2, 2, [FL, FR], "The bird does the work. He holds the glove.", { type: "swoop", amount: 2 }, { strength: 1, ability: { type: "swoop", amount: 2 } }),
+  { ...w(82, "Fencer", "nimble", 2, 2, [FL, FR, BL, BR], "Never comes at you straight.", undefined, { strength: 1 }), duel: { amount: 1, diagonal: true } },
   legend("highland", w(31, "Boudica", "steady", 4, 3, [F, L, R], "Said no to Rome, then asked who else would like to.", { type: "uprising", amount: 1 })),
   legend("classical", w(32, "Hannibal", "heavy", 4, 5, [F, L, R], "Everyone was watching the coast. He took the Alps.", { type: "anywhere" }, undefined, true)),
   legend("palace", w(33, "Saladin", "nimble", 4, 4, [F, FL, FR], "Wins the day, then sees you safely home.", { type: "ransom", amount: 1 }, { strength: 3, ability: { type: "ransom", amount: 1 } })),
@@ -143,9 +149,12 @@ export function skillText({ jab, ability, rooted }: Warrior): string | null {
   return [`When played, does ${jab.amount} damage ${where}.`, skill?.replace(/^When played, /, "Also ")].filter(Boolean).join(" ");
 }
 
+/** What to say about someone with no skill at all. */
+export const plainText = (w: Warrior) => (w.strength > 1 ? "No special skill, just strength." : "No special skill, just a long reach for 1 coin.");
+
 /** What someone who keeps attacking does, which goes beside a pair of crossed swords. */
 export const duelText = ({ duel }: Warrior): string | null =>
-  !duel ? null : duel.all ? `Each turn, hits rivals straight ahead, left and right for ${duel.amount}.`
+  !duel ? null : duel.diagonal ? `Each turn, hits the weakest rival on any diagonal for ${duel.amount}.` : duel.all ? `Each turn, hits rivals straight ahead, left and right for ${duel.amount}.`
     : `Each turn, hits ${duel.far ? "the first rival up the road" : "the rival straight ahead"} for ${duel.amount}${duel.turns ? ", or the weaker one beside him if nobody's there" : ""}.`;
 
 /** What a surgeon has up his sleeve once he's on the field. */
@@ -161,7 +170,7 @@ export function abilityRole(a: Ability | undefined): "attack" | "coin" | "guard"
     case "smite": case "volley": case "capture": case "rout": case "longshot": case "encircle": case "ransom": case "barrage":
     case "conquer": case "march": case "charm": case "challenge":
     case "snipe": case "sap": case "finish": case "trample": case "slay":
-    case "topple": case "drill": case "joust": case "riposte": case "lastStand": case "broadside": return "attack";
+    case "topple": case "drill": case "joust": case "riposte": case "lastStand": case "broadside": case "swoop": return "attack";
     case "guard": case "unshakeable": case "fortress": case "bridge": case "heal": case "immortal": case "mend": case "undying": return "guard";
     case "coin": case "spoils": case "raid": case "income": case "discount": case "prospect": case "plunder": return "coin";
     default: return null;
@@ -252,6 +261,9 @@ export function abilityText(a: Ability | undefined): string | null {
     case "roundTable": return `Your warriors directly next to him gain ${a.amount} strength, and he gains ${a.amount} for each of them.`;
     case "plunder": return "When played, takes a random card from your rival's hand and adds it to yours. Heroes can't be taken.";
     case "prospect": return "When played, gain 1 coin for each empty space in reach that your rival could deploy to.";
+    case "beacon": return `Your warriors on the four diagonals around him gain ${a.amount} strength.`;
+    case "swoop": return `When played, does ${a.amount} damage to the nearest rival on either diagonal ahead, however far away.`;
+    case "advance": return "Each turn, moves forward a space until someone blocks the way.";
     case "turnWeather": return "When played, flips the next day's weather. In a Downpour, flips today's.";
   }
 }

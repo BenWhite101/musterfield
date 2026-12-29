@@ -1,6 +1,6 @@
 import { eraOf } from "@/game/eras";
 import type { ReactNode } from "react";
-import { duelText, KIND_RULE, abilityRole, onGround, rescueText, roleOf, skillText, warrior } from "@/game/warriors";
+import { duelText, KIND_RULE, plainText, abilityRole, onGround, rescueText, roleOf, skillText, warrior } from "@/game/warriors";
 import type { StrengthReport } from "@/game/engine";
 import type { Warrior, Kind, Ground } from "@/game/types";
 import { WarriorArt } from "./art";
@@ -137,7 +137,7 @@ export function Details({ id, ground, extra = 0, price }: { id: string; ground: 
   const c = onGround(id, ground);
   // Normal play first, then what the weather adds.
   const rule = ground === "fair" ? null : c.mudproof ? "Keeps their strength in mud." : KIND_RULE[c.kind].rule;
-  const skill = skillText(c) ?? (rule || c.duel ? null : "No special skill, just strength.");
+  const skill = skillText(c) ?? (rule || c.duel ? null : plainText(c));
   return (
     <>
       <ReachMap reach={c.reach} />
