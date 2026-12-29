@@ -62,7 +62,7 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 
 - **Style:** big heads, dark outlines, soft shading, real texture on metal, leather, cloth and fur. The newest 36 characters have white eyes with dark pupils. About 30 standard cards and most gods still have solid black eyes.
 - **Characters:** a sheet on plain white with clear gaps, no text. Saved as 360 by 360 see-through WebP in `public/warriors/`.
-- **Grass:** `public/field/grass.webp`, a quarter of Ben's grass picture from 29 December 2026, which repeats without a join. One tile covers two and a half spaces. Red flag ground got a stronger tint with it, because it looked like mud. The version before is in `backups/2026-12-29-before-new-grass`.
+- **Grass:** `public/field/grass.webp`, a quarter of Ben's grass picture from 29 December 2026, which repeats without a join. It's brightened from the original (brightness 1.25, colour 1.12), because Ben found it a bit dark. One tile covers two and a half spaces. Red flag ground got a stronger tint with it, because it looked like mud. The version before is in `backups/2026-12-29-before-new-grass`.
 - **Backgrounds:** landscape, 5:3, saved at 640 by 384 in `public/scenes/`.
 - Ben has the full-size originals. The zip only holds card-size versions, plus the earlier drawings in `design/`.
 
