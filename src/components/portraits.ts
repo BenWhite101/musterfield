@@ -17,6 +17,7 @@ export const PORTRAITS: readonly string[] = [
   "musashi", "el-cid", "yi-sun-sin", "tomoe", "arthur", "blackbeard",
   "genghis", "alexander", "caesar", "cleopatra", "marshal", "wallace",
   "clubman", "spear-thrower", "redcoat", "trebuchet", "cannon",
+  "scout", "torchbearer", "falconer", "fencer",
 ];
 
 /** Every god has a picture in public/gods. */

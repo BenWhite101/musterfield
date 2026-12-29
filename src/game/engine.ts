@@ -194,8 +194,9 @@ export interface StrengthReport {
 }
 
 const BESIDE: readonly Offset[] = [[-1, 0], [1, 0]];
+const DIAGONAL: readonly Offset[] = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
 const AROUND: readonly Offset[] = [...BESIDE, [0, 1], [0, -1]];
-const TOUCHING: readonly Offset[] = [...AROUND, [-1, 1], [1, 1], [-1, -1], [1, -1]];
+const TOUCHING: readonly Offset[] = [...AROUND, ...DIAGONAL];
 
 /** What a warrior has before any damage: their own strength, plus anything they were given for good. */
 export const unhurt = (p: Placed, ground: Ground) =>
@@ -282,6 +283,7 @@ export function strengthReports(board: Cell[], weather: Ground): (StrengthReport
       for (const { cell } of seated) reports[cell]!.reasons.push({ from: p, amount: a.amount });
       if (seated.length) own.push({ from: "table", amount: seated.length * a.amount });
     }
+    if (a?.type === "beacon") for (const { cell } of alliesAt(board, i, p.side, DIAGONAL)) reports[cell]!.reasons.push({ from: p, amount: a.amount });
     if (a?.type === "uprising") {
       const joined = new Set(board.flatMap((q, j) => (q?.side === p.side && colOf(j) !== colOf(i) ? [colOf(j)] : []))).size;
       if (joined) own.push({ from: "uprising", amount: joined * a.amount });
@@ -300,6 +302,16 @@ export function strengthReports(board: Cell[], weather: Ground): (StrengthReport
     r.strength = Math.max(0, r.reasons.reduce((sum, x) => sum + x.amount, onGround(board[i]!.card, weather).strength));
   });
   return reports;
+}
+
+/** The rival a falcon goes for: the nearest on either diagonal ahead, and the stronger of two as near as each other. */
+export function preyOf(board: Cell[], cell: number, side: Side, ground: Ground): number | null {
+  const strength = strengthMap(board, ground);
+  for (let n = 1; n < rowsOf(board); n++) {
+    const [prey] = ([[-n, n], [n, n]] as const).map((o) => step(cell, o, side, board)).filter((x) => x !== null && board[x] && board[x].side !== side).sort((x, y) => strength[y!]! - strength[x!]!);
+    if (prey !== undefined) return prey;
+  }
+  return null;
 }
 
 export const strengthMap = (board: Cell[], weather: Ground): number[] =>
@@ -388,6 +400,11 @@ export function blows(s: GameState): { from: number; to: number; amount: number 
       const x = step(from, o, side, s.board);
       return x !== null && s.board[x] && s.board[x].side !== side ? x : null;
     };
+    if (duel.diagonal) {
+      const strength = strengthMap(s.board, ground);
+      const [to] = DIAGONAL.map(foe).filter((x) => x !== null).sort((x, y) => strength[x]! - strength[y]!);
+      return to === undefined ? [] : [{ from, to, amount: duel.amount }];
+    }
     if (duel.all) return [foe([-1, 0]), foe([0, 1]), foe([1, 0])].flatMap((to) => (to === null ? [] : [{ from, to, amount: duel.amount }]));
     const ahead = Array.from({ length: duel.far ? rowsOf(s.board) - 1 : 1 }, (_, n) => step(from, [0, n + 1], side, s.board));
     const to = ahead.find((x) => x !== null && s.board[x] && s.board[x].side !== side);
@@ -661,6 +678,9 @@ export function skills(s: GameState, side: Side, board: Cell[], events: GameStat
         damage(rivalAt([0, gap + 1]), a.amount + extra);
         break;
       }
+      case "swoop":
+        damage(preyOf(board, cell, side, ground), a.amount);
+        break;
       case "topple":
         damage(ahead, target && strengthMap(board, ground)[ahead!]! >= a.from ? a.big : a.amount);
         break;

@@ -30,8 +30,8 @@ const setup = (hand: string[], board = put(), extra: Partial<GameState> = {}): G
 };
 
 describe("warriors", () => {
-  it("has 78, each with its own id and a reach", () => {
-    expect(new Set(WARRIORS.map((c) => c.id)).size).toBe(78);
+  it("has 82, each with its own id and a reach", () => {
+    expect(new Set(WARRIORS.map((c) => c.id)).size).toBe(82);
     expect(WARRIORS.every((c) => c.reach.length > 0)).toBe(true);
   });
 });
@@ -44,7 +44,7 @@ describe("picking a hero", () => {
       expect([g.hands.you[0], g.hands.rival[0]]).toEqual(["oda", "boudica"]);
       expect(cards(g, "you").filter((id) => HEROES.includes(id))).toEqual(["oda"]);
       expect(cards(g, "rival").filter((id) => HEROES.includes(id))).toEqual(["boudica"]);
-      expect(new Set(cards(g, "you")).size).toBe(57);
+      expect(new Set(cards(g, "you")).size).toBe(61);
       for (const side of ["you", "rival"] as const) expect(g.hands[side].some((id) => WARRIORS.find((x) => x.id === id)!.cost === 1)).toBe(true);
     }
   });
@@ -1210,7 +1210,8 @@ describe("small attacks", () => {
   it("says so on the card, with a seal to match", () => {
     expect(skillText(warrior("viking"))).toBe("When played, does 1 damage to a rival straight ahead. Also takes 1 coin from your rival.");
     expect([roleOf(warrior("viking")), roleOf(warrior("squire")), roleOf(warrior("war-elephant")), roleOf(warrior("king"))]).toEqual(["coin", "attack", "attack", null]);
-    expect(WARRIORS.filter((w) => !skillText(w) && !duelText(w))).toEqual([]);
+    // Only the Scout, who is all reach.
+    expect(WARRIORS.filter((w) => !skillText(w) && !duelText(w)).map((w) => w.id)).toEqual(["scout"]);
   });
 });
 

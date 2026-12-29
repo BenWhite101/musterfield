@@ -1,12 +1,12 @@
 import { changes, type Changes } from "./changes";
 import { targetCells } from "./powers";
 import { onGround, warrior } from "./warriors";
-import { blows, colOf, costOf, groundOf, reachCells, COLS, rowOf, rowsOf, step, strengthReports } from "./engine";
+import { blows, colOf, costOf, groundOf, preyOf, reachCells, COLS, rowOf, rowsOf, step, strengthReports } from "./engine";
 import type { GameState, Offset, Side } from "./types";
 
 /** One thing to animate. Pure data, so what happens can be tested without a screen. */
 export type BattleFx =
-  | { type: "shot"; what: "arrow" | "ball" | "stone" | "javelin" | "boulder"; from: number; to: number; held: boolean }
+  | { type: "shot"; what: "arrow" | "ball" | "stone" | "javelin" | "boulder" | "falcon"; from: number; to: number; held: boolean }
   | { type: "blow"; to: number; held: boolean; late?: boolean } // a sword, axe or spear landing
   | { type: "lunge"; cell: number; side: Side; sideways?: boolean; /** Off to one side: -1 is left on screen. */ way?: -1 | 1; /** How many spaces they cover, if it isn't just the one in front. */ rows?: number } // sideways barges both ways
   | { type: "drain"; from: number; to: number } // strength pulled back to its captor
@@ -30,8 +30,8 @@ export type BattleFx =
   | { type: "blown"; cell: number; from: number; tossed: boolean }; // moved to another space in any direction, tumbling if they were thrown
 
 const AHEAD: Offset = [0, 1];
-const SHOOTS: Record<string, "arrow" | "ball" | "stone" | "javelin" | "boulder"> = {
-  longbowman: "arrow", crossbowman: "arrow", "steppe-archer": "arrow", cannoneer: "ball", oda: "ball", musketeer: "ball", sapper: "ball", slinger: "stone", "horse-archer": "arrow", "javelin-thrower": "javelin", janissary: "ball", "yi-sun-sin": "ball", "spear-thrower": "javelin", redcoat: "ball", cannon: "ball", trebuchet: "boulder",
+const SHOOTS: Record<string, "arrow" | "ball" | "stone" | "javelin" | "boulder" | "falcon"> = {
+  longbowman: "arrow", crossbowman: "arrow", "steppe-archer": "arrow", cannoneer: "ball", oda: "ball", musketeer: "ball", sapper: "ball", slinger: "stone", "horse-archer": "arrow", "javelin-thrower": "javelin", janissary: "ball", "yi-sun-sin": "ball", "spear-thrower": "javelin", redcoat: "ball", cannon: "ball", trebuchet: "boulder", falconer: "falcon",
 };
 
 /** Getting back up is a grand moment. Being patched up is a quieter one, for two. */
@@ -52,7 +52,8 @@ export function battle(before: GameState, after: GameState): BattleFx[] {
     for (const from of new Set(strikes.map((b) => b.from))) {
       const what = SHOOTS[before.board[from]!.card];
       const at = strikes.filter((b) => b.from === from).map((b) => b.to);
-      const beside = at.every((to) => rowOf(to) === rowOf(from));
+      // Anyone off to one side is worth turning for, and that goes for the diagonals too.
+      const beside = at.every((to) => rowOf(to) === rowOf(from)) || (at.length === 1 && colOf(at[0]!) !== colOf(from));
       if (!what) fx.push({ type: "lunge", cell: from, side: began.side, ...(beside && (at.length > 1 ? { sideways: true } : { way: colOf(at[0]!) < colOf(from) ? -1 as const : 1 as const })) });
       for (const to of at) fx.push(what ? { type: "shot", what, from, to, held: safe.has(to) } : { type: "blow", to, held: safe.has(to) });
     }
@@ -72,6 +73,7 @@ export function battle(before: GameState, after: GameState): BattleFx[] {
         case "smite": case "capture": case "rout": case "ransom": case "march": case "sap": case "finish": case "slay": case "topple": return [at(AHEAD)];
         case "charm": return held.map((h) => h.cell);
         case "challenge": return [...held, ...effects.filter((e) => e.side !== side && e.to < e.from), ...routed.filter((r) => r.fell)].slice(0, 1).map((e) => e.cell);
+        case "swoop": return [preyOf(before.board.map((p, i) => (i === cell ? { card, side, strength: 1 } : p)), cell, side, groundOf(before))];
         case "trample": return [at(AHEAD), at([0, 2])];
         case "snipe": case "drill": case "joust": return up.filter((x) => x !== null && before.board[x] && before.board[x].side !== side).slice(0, 1);
         case "barrage": return up;
@@ -102,7 +104,7 @@ export function battle(before: GameState, after: GameState): BattleFx[] {
     fx.push(...routed.map(fall));
     for (const e of effects) {
       if (e.pushed) fx.push(...(hits.length ? [] : [{ type: "lunge" as const, cell, side }]), { type: "slide", cell: e.cell, side: e.side });
-      if (e.to > e.from && e.side === side && (ability?.type === "rally" || ability?.type === "banner" || ability?.type === "standard" || ability?.type === "heal" || ability?.type === "honour" || ability?.type === "freedom")) fx.push({ type: "cheer", cell: e.cell });
+      if (e.to > e.from && e.side === side && (ability?.type === "rally" || ability?.type === "banner" || ability?.type === "beacon" || ability?.type === "standard" || ability?.type === "heal" || ability?.type === "honour" || ability?.type === "freedom")) fx.push({ type: "cheer", cell: e.cell });
     }
 
     const coins = ability?.type === "coin" ? ability.amount : ability?.type === "raid" || ability?.type === "ransom" ? stolen

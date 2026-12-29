@@ -17,7 +17,7 @@ export interface TimedCue { cue: Cue; at: number }
 /** What each kind of god sounds like when they arrive. */
 const VOICE: Record<Element, Cue> = { storm: "thunder", sun: "sun", wind: "gust", fire: "roll", wild: "crows", war: "trumpet", death: "crows", wisdom: "favour" };
 
-const ARCHERS = ["horse-archer", "javelin-thrower", "slinger", "longbowman", "crossbowman", "steppe-archer", "spear-thrower"];
+const ARCHERS = ["horse-archer", "javelin-thrower", "slinger", "longbowman", "crossbowman", "steppe-archer", "spear-thrower", "falconer"];
 /** Anyone whose attack goes off with a bang. */
 const GUNS = ["cannon", "trebuchet", "redcoat"];
 
@@ -62,7 +62,7 @@ export function cues(before: GameState, after: GameState): TimedCue[] {
     switch (ability?.type) {
       case "smite": case "volley": case "capture": case "encircle": case "longshot": case "barrage":
       case "conquer": case "march": case "challenge":
-      case "snipe": case "sap": case "finish": case "trample": case "topple": case "drill": case "joust": case "broadside":
+      case "snipe": case "sap": case "finish": case "trample": case "topple": case "drill": case "joust": case "broadside": case "swoop":
         if (hurt || held.length) add(played.card === "cannoneer" || ability.type === "barrage" || ability.type === "broadside" || (ability.type === "snipe" && !ARCHERS.includes(played.card)) || ability.type === "sap" || ability.type === "drill" ? "cannon" : ARCHERS.includes(played.card) ? "arrow" : "clash", 0.14);
         break;
       case "charm": if (turned.length) add("sun", 0.2); break;
@@ -74,7 +74,7 @@ export function cues(before: GameState, after: GameState): TimedCue[] {
         if (routed.length || held.length) add("clash", 0.14);
         if (stolen) add("coin", 0.4);
         break;
-      case "rally": case "uprising": case "defiant": case "standard": case "facing": case "surrounded": case "freedom": case "spirits": case "trophies": add("roll", 0.12); break;
+      case "rally": case "beacon": case "uprising": case "defiant": case "standard": case "facing": case "surrounded": case "freedom": case "spirits": case "trophies": add("roll", 0.12); break;
       case "anywhere": case "banner": case "fortress": case "legion": case "bridge": case "honour": case "discount": case "lastStand": case "undying": case "roundTable": add("trumpet", 0.12); break;
       case "heal": if (effects.some((e) => e.side === played.side && e.to > e.from)) add("sun", 0.2); break;
       case "forge": add("clash", 0.14); break;

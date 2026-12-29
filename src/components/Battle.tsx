@@ -82,7 +82,8 @@ function draw(f: BattleFx, i: number): ReactNode {
     case "shot":
       return [
         <Over key={i} cell={f.from} to={f.to} className={`shot ${f.what === "javelin" ? "arrow javelin" : f.what}`}>
-          {f.what === "arrow" || f.what === "javelin"
+          {f.what === "falcon" ? <svg viewBox="-26 -14 52 28"><path d="M-2 -3Q-9 -13 -25 -12Q-16 -7 -12 0Q-7 -1 -3 3L-5 12L0 10L5 12L3 3Q7 -1 12 0Q16 -7 25 -12Q9 -13 2 -3L0 -8Z" /></svg>
+            : f.what === "arrow" || f.what === "javelin"
             ? <svg viewBox="0 0 60 16" style={{ rotate: `${angle(f.from, f.to)}deg` }}><path className="shaft" d="M6 8H50" /><path className="head" d="M46 2L59 8L46 14L49 8Z" /><path className="feather" d="M2 2H10L15 8L10 14H2L7 8Z" /></svg>
             : <svg viewBox="0 0 30 30"><circle cx="15" cy="15" r={f.what === "stone" ? 7 : f.what === "boulder" ? 13 : 12} /><path d="M9 12Q11 8 15 8" /></svg>}
         </Over>,

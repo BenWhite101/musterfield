@@ -71,6 +71,8 @@ export type Ability =
   | { type: "roundTable"; amount: number } // allies directly next to them gain strength, and so do they for each one
   | { type: "plunder" } // on play: takes a card from the other commander's hand
   | { type: "prospect" } // on play: 1 coin for each empty space in reach that a rival could use
+  | { type: "beacon"; amount: number } // allies on all four diagonals gain strength
+  | { type: "swoop"; amount: number } // on play: damages the nearest rival on either diagonal ahead, however far
   | { type: "turnWeather" }; // on play: flip the next day's weather
 
 export type Homeland = "castle" | "classical" | "highland" | "palace" | "egypt" | "japan" | "china" | "steppe" | "korea" | "spain" | "avalon" | "sea";
@@ -87,7 +89,7 @@ export interface Warrior {
   /** A small attack when they're played, on top of whatever else they do. `at` is where it lands. */
   jab?: { amount: number; at: readonly Offset[] };
   /** Keeps attacking at the start of every one of their commander's turns: whoever is straight ahead, or with `far`, the first rival up the road. */
-  duel?: { amount: number; far?: boolean; /** With nobody ahead, turns on the weaker rival beside them. */ turns?: boolean; /** Ahead, left and right, all at once. */ all?: boolean };
+  duel?: { amount: number; far?: boolean; /** With nobody ahead, turns on the weaker rival beside them. */ turns?: boolean; /** Ahead, left and right, all at once. */ all?: boolean; /** The weakest rival on any of the four diagonals, and nobody else. */ diagonal?: boolean };
   /** Too big to shift: nothing pushes, blows, swaps or carries it off its space. It can still be hurt, routed or captured. */
   rooted?: boolean;
   /** Never bogs down, even if heavy. */

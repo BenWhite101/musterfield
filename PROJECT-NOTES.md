@@ -13,7 +13,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 
 ## Where it stands (29 December 2026)
 
-- 78 warriors: 56 standard and 22 legendary heroes. 20 gods.
+- 82 warriors: 60 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
 - Flags: an extra rule with a switch on the home screen and on New match, off by default. Warriors plant flags to win and steal ground. It works in every mode. The rules are in `README.md`.
 - Storm (part of Flags): if you've no empty space with your own flag left, you can storm any empty space your warriors reach, even under a rival's red flag, but never their back row. Hannibal, or anyone after calling Sun Wukong, can land on red at any time.
@@ -22,11 +22,15 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - The version before the banner is in `backups/2026-12-28-before-storm-label`.
 - Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
-- Every character is in the detailed art style, and every card has a background. 225 tests pass.
+- Every character is in the detailed art style, and every card has a background. 229 tests pass.
 
 - Clubman, Spear Thrower, Redcoat, Trebuchet and Cannon were added on 29 December 2026, from Ben's own picture. The version before is in `backups/2026-12-29-before-new-warriors`.
   - Trebuchet and Cannon are siege engines, which Ben wanted immovable, long range, strong, and with only 1 or 2 life. Nothing can move them once placed: not a push, a god or Saladin's ransom. They can still be hurt, routed, or captured by Cleopatra.
   - Each is in one Conquest army: Clubman with Boudica, Spear Thrower with Hannibal, Redcoat with Blackbeard, Cannon with Yi Sun-sin, Trebuchet with Lionheart.
+- Scout, Torchbearer, Falconer and Fencer were added on 29 December 2026, because there were only five 1 coin cards and few cheap ones that reach diagonally. The version before is in `backups/2026-12-29-before-cheap-diagonals`.
+  - They're in the Conquest armies of Genghis, Boudica, Marshal and Musashi.
+  - Ben left the Poacher out for now: 1 coin, 2 strength, reaches both diagonals, 1 damage to a rival on either one.
+  - Ben noticed their art looks a bit different. They have smaller heads, longer and more realistic faces, finer detail and duller colours than the rest.
 - Opening hands: six cards each (`HAND` in `engine.ts`), plus the one drawn as each turn begins. Whoever goes first in Weather gets one more. Ben asked for it to go up from five on 29 December 2026. Going first still wins about half in every mode, and Conquest is as hard as before. The version before is in `backups/2026-12-29-before-bigger-hand`.
 
 ## How to carry on
@@ -65,7 +69,7 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 
 ## Art
 
-- **Style:** big heads, dark outlines, soft shading, real texture on metal, leather, cloth and fur. The newest 41 characters have white eyes with dark pupils. About 30 standard cards and most gods still have solid black eyes.
+- **Style:** big heads, dark outlines, soft shading, real texture on metal, leather, cloth and fur. The newest 45 characters have white eyes with dark pupils. About 30 standard cards and most gods still have solid black eyes.
 - **Characters:** a sheet on plain white with clear gaps, no text. Saved as 360 by 360 see-through WebP in `public/warriors/`.
 - **Grass:** `public/field/grass.webp`, a quarter of Ben's grass picture from 29 December 2026, which repeats without a join. It's brightened from the original (brightness 1.25, colour 1.12), because Ben found it a bit dark. One tile covers two and a half spaces. Red flag ground got a stronger tint with it, because it looked like mud. The version before is in `backups/2026-12-29-before-new-grass`.
 - **Backgrounds:** landscape, 5:3, saved at 640 by 384 in `public/scenes/`.
@@ -75,6 +79,7 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 
 - Strongest: Gladiator, about 62%. Weakest: Caesar, about 43%. Ben chose to leave both for now.
 - The five newest, over 1,600 matches each: Trebuchet 55%, Cannon 52%, Spear Thrower 50%, Clubman 48%, Redcoat 47%. In Weather the Spear Thrower is about 64%, level with the Viking. Conquest is about as hard as before.
+- Scout 48%, Torchbearer 52%, Falconer 51%, Fencer 54%, over 1,200 matches each. In Weather, Scout 58% and Falconer 57%.
 - At 4 coin the computer players hardly ever chose the siege engines, so they cost 3.
 - Suggested fixes if he changes his mind: take away the Gladiator's attack every turn (57%), and give Caesar's Legionaries 2 strength (49%).
 - Tam was made easier on 28 December 2026: `wobble` in `src/game/ai.ts` went from 1.6 to 2.8. A player as good as the old Tam now beats him about 58% of the time in Normal and Mythology and 66% in Weather, up from about half. Edda, Osric and Conquest are unchanged. The version before is in `backups/2026-12-28-before-easier-tam`.
