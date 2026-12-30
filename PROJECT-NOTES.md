@@ -11,7 +11,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 - **GitHub:** https://github.com/BenWhite101/musterfield (public, so keep anything personal out of it). The history has the versions before flags, the easier Tam and the tall field.
 - **Sister game:** Tidewrack, the original sea creature version. It's finished and separate, and it has its own artifact and zip.
 
-## Where it stands (29 December 2026)
+## Where it stands (30 December 2026)
 
 - 82 warriors: 60 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
@@ -22,7 +22,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - The version before the banner is in `backups/2026-12-28-before-storm-label`.
 - Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
-- Every character is in the detailed art style, and every card has a background. 231 tests pass.
+- Every character is in the detailed art style, and every card has a background. 236 tests pass.
 
 - Clubman, Spear Thrower, Redcoat, Trebuchet and Cannon were added on 29 December 2026, from Ben's own picture. The version before is in `backups/2026-12-29-before-new-warriors`.
   - Trebuchet and Cannon are siege engines, which Ben wanted immovable, long range, strong, and with only 1 or 2 life. Nothing can move them once placed: not a push, a god or Saladin's ransom. They can still be hurt, routed, or captured by Cleopatra.
@@ -33,6 +33,19 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - Ben noticed their art looks a bit different. They have smaller heads, longer and more realistic faces, finer detail and duller colours than the rest.
 - Redcoat: changed at Ben's ask on 29 December 2026. He reaches two spaces ahead and none at the sides, and moves up a space at the start of each of his commander's turns until someone's in the way. He kept his 2 damage when played, and lost the bonus for friends beside him. With Flags he takes the space he's standing on, but only plants the rest when he's played. The version before is in `backups/2026-12-29-before-marching-redcoat`.
 - Opening hands: six cards each (`HAND` in `engine.ts`), plus the one drawn as each turn begins. Whoever goes first in Weather gets one more. Ben asked for it to go up from five on 29 December 2026. Going first still wins about half in every mode, and Conquest is as hard as before. The version before is in `backups/2026-12-29-before-bigger-hand`.
+- Coin costs: changed on 29 December 2026, because nearly everyone cost 2 or 3. The version before is in `backups/2026-12-29-before-coin-changes`.
+  - Up to 4 coin: Gladiator (same strength), Centurion (strength 5 to 7), Lancer and Knight (3 to 5). Down to 2 coin: Horse Archer and Shinobi. In Weather, Centurion now has 6 and Lancer 3.
+  - The 60 standard warriors are now 7 at 1 coin, 24 at 2, 20 at 3 and 9 at 4.
+  - In the basics tutorial, the Spear Thrower took the Musketeer's part, so the Centurion can still be afforded.
+- Passing musters someone: Ben's idea, added on 30 December 2026. The first three times you pass in a match, you draw an extra card, in every mode. The version before is in `backups/2026-12-30-before-pass-to-muster`.
+  - The Pass button counts down how many are left, and the pass that ends a match doesn't draw.
+  - It's a small boost: a side with it beat one without about 53% of the time. Matches are no longer than before, going first still wins about half, and passing on purpose to collect cards loses more often.
+  - 1 extra coin instead was tried and dropped: more passing, and going first won 54%.
+
+- Camp art in Conquest: added on 30 December 2026, from Ben's own picture of camp props. The version before is in `backups/2026-12-30-before-camp-art`.
+  - On the map, a tent and your hero mark where you are, a watchtower stands by each battle to come, and an open chest waits at the end. Once a battle is won, the hills and trees come back in its place.
+  - The campfire sits under the New recruit cards. It's left out on very short screens.
+  - Not used yet, from the same picture: supply cart, spiked barricade, barrel with shield and spears, map with compass, crates, signpost. Ideas for them: the map, signpost and barrel as menu pictures, and the barricade as a card that can't be moved and blocks a road.
 
 ## How to carry on
 
@@ -73,18 +86,22 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 - **Style:** big heads, dark outlines, soft shading, real texture on metal, leather, cloth and fur. The newest 45 characters have white eyes with dark pupils. About 30 standard cards and most gods still have solid black eyes.
 - **Characters:** a sheet on plain white with clear gaps, no text. Saved as 360 by 360 see-through WebP in `public/warriors/`.
 - **Grass:** `public/field/grass.webp`, a quarter of Ben's grass picture from 29 December 2026, which repeats without a join. It's brightened from the original (brightness 1.25, colour 1.12), because Ben found it a bit dark. One tile covers two and a half spaces. Red flag ground got a stronger tint with it, because it looked like mud. The version before is in `backups/2026-12-29-before-new-grass`.
+- **Camp props:** `public/camp/`, cut with `cut-sheet.py` and trimmed to their edges. They're used as backgrounds in `globals.css`.
 - **Backgrounds:** landscape, 5:3, saved at 640 by 384 in `public/scenes/`.
 - Ben has the full-size originals. The zip only holds card-size versions, plus the earlier drawings in `design/`.
 
 ## Balance now (Normal)
 
-- Strongest: Gladiator, about 62%. Weakest: Caesar, about 43%. Ben chose to leave both for now.
+- Weakest: Caesar, about 43%. Ben chose to leave him for now. Gladiator was the strongest at about 60%, until he went up to 4 coin.
+- After the coin changes, Normal: all six changed cards sit between 48% and 54%. In Weather, 4 coin cards are rarely played (Centurion 46%, Lancer, Knight and Gladiator 45%), and Horse Archer is about 57%. Flags and the tall field play as before.
+- After the coin changes, Conquest is a bit harder: a player as good as Edda finishes Easy about 53% of the time, down from about 62% (over 1,100 runs each), and Normal about 6%, down from 8% (500 runs, so may be chance).
 - The five newest, over 1,600 matches each: Trebuchet 55%, Cannon 52%, Spear Thrower 50%, Clubman 48%, Redcoat 47% (marching too, over 2,400). In Weather the marching Redcoat is about 41%. On 4 strength he'd be 50% and 43%. In Weather the Spear Thrower is about 64%, level with the Viking. Conquest is about as hard as before.
 - Scout 48%, Torchbearer 52%, Falconer 51%, Fencer 54%, over 1,200 matches each. In Weather, Scout 58% and Falconer 57%.
 - At 4 coin the computer players hardly ever chose the siege engines, so they cost 3.
-- Suggested fixes if he changes his mind: take away the Gladiator's attack every turn (57%), and give Caesar's Legionaries 2 strength (49%).
+- Suggested fixes if he changes his mind: give Caesar's Legionaries 2 strength (49%).
 - Tam was made easier on 28 December 2026: `wobble` in `src/game/ai.ts` went from 1.6 to 2.8. A player as good as the old Tam now beats him about 58% of the time in Normal and Mythology and 66% in Weather, up from about half. Edda, Osric and Conquest are unchanged. The version before is in `backups/2026-12-28-before-easier-tam`.
-- Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 6 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
+- Tam was made easier again on 30 December 2026, because Tam still seemed to find the best move every time. Tam now only spots 3 moves a turn, picked at random (`notices` in `src/game/ai.ts`), and 3 targets for a god. Tam plays the best move about 1 turn in 12, down from 1 in 5. A player as good as Tam was before this beats Tam about 70% of the time in Normal, 79% in Mythology and 91% in Weather, up from about half. Edda, Osric and Conquest are unchanged. For a gentler change, raise `notices`. The version before is in `backups/2026-12-30-before-forgetful-tam`.
+- Conquest: a computer player as good as Osric finishes Normal about 1 time in 5. One as good as Edda finishes Easy about 5 times in 10. It's all in `LEVELS` in `src/game/conquest.ts`.
 - Tall field on: going first wins about half in every mode. Mythology matches get long (about 49 turns, against 37). Cards haven't been rebalanced for it.
 - Flags on: going first wins about half in Normal, about 20% of matches are won by 15 or more, and Conquest is as hard as before. Cards haven't been rebalanced for it.
 
@@ -96,7 +113,6 @@ Ben pencilled these in on 28 December 2026. The game hasn't changed. Percentages
 
 | Card | Change | Now | After |
 | --- | --- | --- | --- |
-| Gladiator | Cost 3 to 4 | 62% | 53% |
 | Herald | Strength 2 to 3 | 44% | 50% |
 | Privateer | Strength 3 to 4 | 46% | 50% |
 | Hussar | Strength 5 to 6 | 46% | 51% |

@@ -15,10 +15,12 @@ export interface Commander {
   foresight: number;
   /** Whether they picture your best reply before choosing. */
   looksAhead: boolean;
+  /** How many moves they spot each turn, picked at random, and how many targets for a god. Leave it out and they see them all. */
+  notices?: number;
 }
 
 export const COMMANDERS: readonly Commander[] = [
-  { id: "tam", name: "Tam", about: "A squire with a borrowed army. Keen, and easily distracted.", wobble: 2.8, foresight: 0.2, looksAhead: false },
+  { id: "tam", name: "Tam", about: "A squire with a borrowed army. Keen, and easily distracted.", wobble: 2.8, foresight: 0.2, looksAhead: false, notices: 3 },
   { id: "edda", name: "Edda", about: "Thirty years in the field. Always checks the forecast.", wobble: 0.25, foresight: 0.6, looksAhead: false },
   { id: "osric", name: "Osric", about: "Works out your next move before making his.", wobble: 0, foresight: 0.6, looksAhead: true },
 ];
@@ -78,12 +80,18 @@ function omens(s: GameState, side: Side): number {
   return score;
 }
 
+/** What a commander spots this turn. One who doesn't see everything often walks past the best of it. */
+function spotted<T>(all: T[], k: Commander, random: () => number): T[] {
+  if (k.notices === undefined || all.length <= k.notices) return all;
+  return all.map((it) => ({ it, order: random() })).sort((a, b) => a.order - b.order).slice(0, k.notices).map((x) => x.it);
+}
+
 /** How much a commander would gain from calling on a god now, and the best way to do it. */
-function bestCall(s: GameState, side: Side, god: string, k: Commander): { gain: number; target: GodTarget | null } {
+function bestCall(s: GameState, side: Side, god: string, k: Commander, random: () => number): { gain: number; target: GodTarget | null } {
   const ready: GameState = { ...s, gods: { ...s.gods!, held: { ...s.gods!.held, [side]: god }, offers: { ...s.gods!.offers, [side]: [] } } };
   const now = evaluate(ready, side, k.foresight);
   let best: { gain: number; target: GodTarget | null } = { gain: 0, target: null };
-  for (const target of godTargets(ready, side, god)) {
+  for (const target of spotted(godTargets(ready, side, god), k, random)) {
     // Nobody knows where Susanoo's wind will blow, so picture it a few times over.
     const power = powerOf(s, god);
     const tries = power === "susanoo" ? [1, 2, 3, 4, 5].map((n) => ({ ...ready, rng: (s.rng ^ (n * 7919)) | 0 })) : [ready];
@@ -111,11 +119,11 @@ function godMove(s: GameState, side: Side, k: Commander, random: () => number): 
   const offers = s.gods.offers[side];
   const wobble = () => (random() - 0.5) * k.wobble * 3;
   if (offers.length) {
-    const [pick] = [...offers, ...(held ? [held] : [])].map((god) => ({ god, worth: Math.max(PATIENCE * 0.6, bestCall(s, side, god, k).gain) + wobble() })).sort((a, b) => b.worth - a.worth);
+    const [pick] = [...offers, ...(held ? [held] : [])].map((god) => ({ god, worth: Math.max(PATIENCE * 0.6, bestCall(s, side, god, k, random).gain) + wobble() })).sort((a, b) => b.worth - a.worth);
     return { type: "CHOOSE_GOD", god: pick!.god };
   }
   if (!held) return null;
-  const { gain, target } = bestCall(s, side, held, k);
+  const { gain, target } = bestCall(s, side, held, k, random);
   if (!target) return null;
   // Waits for a good moment, but not past the next favour or the end of the match.
   const full = s.board.filter(Boolean).length / s.board.length;
@@ -151,7 +159,7 @@ export function chooseMove(s: GameState, k: Commander, random: () => number = Ma
   const side = turnOf(s);
   const call = godMove(s, side, k, random);
   if (call) return call;
-  const options: GameAction[] = [...legalMoves(s), { type: "PASS" }];
+  const options: GameAction[] = spotted([...legalMoves(s), { type: "PASS" }], k, random);
   const scored = options
     .map((action) => {
       // Whatever is about to happen at the start of their turn counts too.

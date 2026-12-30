@@ -91,6 +91,8 @@ Any warrior showing 0 leaves the field at the end of the move (`bury` in `engine
 
 Passing saves coin, and it's also how a match ends, so the two mustn't get mixed up. Normal and Mythology end when both sides have passed twice in a row (`LAST_PASS`), which means saving for a turn always gets you another one, even if your rival is ahead and would love to stop there. If nobody has a space or a god left, once each is enough.
 
+The first three times a side passes in a match (`MUSTERS`), it also draws an extra card, in every mode. The pass that ends a match never does. `mustersLeft` says how many are left, for the button and the reducer alike, and `mustered` keeps the count.
+
 ## The tutorial
 
 `src/game/lessons.ts` holds four lessons. Each is a real match on the real engine: a starting board, then a list of steps. A step is something the coach says plus what moves it on (`play`, `pass`, `inspect`, `invoke`, `favour`, or a `rival` move), or nothing for a Next button. Keep lines under 130 characters so they fit a small phone. `npm test` plays every lesson and checks what the coach claims, so a rule change can't quietly break one.

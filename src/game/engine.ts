@@ -57,6 +57,8 @@ const WEATHER_TABLES: Weather[][] = [
  * enough. Whoever is ahead could end it the moment the other saved up.
  */
 export const LAST_PASS = 4;
+/** How many times a match passing also draws a commander an extra card. */
+export const MUSTERS = 3;
 export const isOver = (s: GameState) => (s.mode !== "weather" ? s.passes >= LAST_PASS : s.ply >= LAST_PLY);
 export const dayOf = (s: GameState) =>
   s.mode !== "weather" ? 0 : Math.min(DAYS - 1, Math.floor(s.ply / TURNS_PER_DAY));
@@ -357,6 +359,16 @@ export function incomeOf(board: Cell[], side: Side, ground: Ground): number {
     const a = p?.side === side && !reports[i]!.bogged ? onGround(p.card, ground).ability : undefined;
     return sum + (a?.type === "income" ? a.amount : 0);
   }, 0);
+}
+
+/** The count of passes if whoever's turn it is passes now. With no space or god left for anyone, there's no point going round again. */
+const passesAfter = (s: GameState) => (s.passes >= 1 && stuck(s, "you") && stuck(s, "rival") ? LAST_PASS : s.passes + 1);
+
+/** How many more passes would draw a card for whoever's turn it is. The pass that ends a match never does. */
+export function mustersLeft(s: GameState): number {
+  if (isOver({ ...s, passes: passesAfter(s), ply: s.ply + 1 })) return 0;
+  const side = turnOf(s);
+  return Math.min(MUSTERS - (s.mustered?.[side] ?? 0), s.decks[side].length);
 }
 
 /* ---------- the reducer ---------- */
@@ -920,9 +932,14 @@ function act(before: GameState, action: GameAction): GameState {
   }
 
   if (action.type === "PASS") {
-    // With no space or god left for anyone, there's no point going round again.
-    const done = s.passes >= 1 && stuck(s, "you") && stuck(s, "rival");
-    return endTurn({ ...s, passes: done ? LAST_PASS : s.passes + 1, events: [{ type: "passed", side }] });
+    const passed: GameState = { ...s, passes: passesAfter(s), events: [{ type: "passed", side }] };
+    if (!mustersLeft(s)) return endTurn(passed);
+    const [card, ...rest] = s.decks[side];
+    return endTurn({
+      ...passed, mustered: { ...s.mustered, [side]: (s.mustered?.[side] ?? 0) + 1 },
+      hands: { ...s.hands, [side]: [...s.hands[side], card!] }, decks: { ...s.decks, [side]: rest },
+      events: [{ type: "passed", side, drew: true }],
+    });
   }
 
   const { card, cell } = action;
