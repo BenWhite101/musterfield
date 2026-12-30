@@ -727,6 +727,24 @@ describe("Normal mode", () => {
       expect(chooseMove(g, commander(k)).type, `${k} ${seed}`).toBe("PLAY_CARD");
     }
   });
+  it("Tam only spots a few moves a turn, so the best one often gets away", () => {
+    const steady = { ...commander("tam"), wobble: 0 };
+    const missed = (notices?: number) => {
+      let n = 0;
+      for (let seed = 0; seed < 40; seed++) {
+        const g = newGame(seed, "rival", "normal");
+        const best = JSON.stringify(chooseMove(g, { ...steady, notices: undefined }));
+        const move = chooseMove(g, { ...steady, notices });
+        if (move.type === "PLAY_CARD") expect(legalMoves(g)).toContainEqual(move);
+        if (JSON.stringify(move) !== best) n++;
+      }
+      return n;
+    };
+    expect(commander("tam").notices).toBe(3);
+    expect(missed()).toBe(0);
+    expect(missed(3)).toBeGreaterThan(20);
+    for (const k of ["edda", "osric"] as const) expect(commander(k).notices).toBeUndefined();
+  });
   it("always finishes, for every commander", { timeout: 30_000 }, () => {
     for (let seed = 0; seed < 45; seed++) {
       let g = newGame(seed, seed % 2 ? "you" : "rival", "normal");
