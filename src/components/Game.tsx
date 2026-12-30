@@ -6,7 +6,7 @@ import { changes, type Changes } from "@/game/changes";
 import { HEROES, warrior, onGround, rescueText } from "@/game/warriors";
 import {
   reachCells, rowsOf, ROWS, TALL_ROWS, hornWorth, colOf, isMuddy, isOver, strengthReports, claimedCells, heldGround, isBarred, openCells, costOf, points,
-  LAST_PASS, reduce, rowOf, roads, turnOf, groundOf, dayOf,
+  LAST_PASS, MUSTERS, mustersLeft, reduce, rowOf, roads, turnOf, groundOf, dayOf,
 } from "@/game/engine";
 import { god } from "@/game/gods";
 import { godTargets, isReady, pointAt, powerOf, sameTarget, targetCells } from "@/game/powers";
@@ -195,7 +195,7 @@ function Rules({ dispatch }: { dispatch: Dispatch }) {
       <p>Two armies, five roads, one field. Muster warriors from across history and outmatch your rival.</p>
       <ul>
         <li>Drag a card onto a glowing space, or tap the card and then the space. You can deploy on your own row, and anywhere your warriors can reach. Those spaces are marked blue for you and red for your rival, and split where either of you could go.</li>
-        <li>Each card costs coin. You gain 2 coin and draw a card every turn, so passing saves up for something bigger. You can hold 6.</li>
+        <li>Each card costs coin. You gain 2 coin and draw a card every turn, so passing saves up for something bigger. You can hold 6 coin.</li>
         <li>On each card, the black shield is strength and the gold coin is cost. A red seal means it attacks, a blue one protects, and a green one earns, saves or steals coin. Damage is strength lost for good.</li>
         <li>Warriors with gold crossed swords attack again at the start of each of your turns, for as long as someone's in front of them. A few, like the Berserker, turn on whoever is beside them if nobody is. Leave a rival's fighter facing one of yours, and it'll cost you.</li>
         <li>Any warrior showing 0 leaves the field, which opens the space up again. Damage defeats them, and being held back, like by a Pikeman, routs them. The only exception is a heavy warrior bogged down in mud, who stays put until it dries.</li>
@@ -204,7 +204,7 @@ function Rules({ dispatch }: { dispatch: Dispatch }) {
       <h2>Normal mode</h2>
       <ul>
         <li>Whoever has more strength on a road scores all of it. The other commander scores nothing for it, and a tie scores nothing for either.</li>
-        <li>Pass whenever you like to save coin. The match ends once you've both passed twice in a row, so saving up for a turn never costs you the match.</li>
+        <li>Pass whenever you like to save coin. The first {MUSTERS} times you pass in a match, you muster someone new too: draw an extra card. The match ends once you've both passed twice in a row, so saving up for a turn never costs you the match.</li>
         <li>Only the board at the end counts.</li>
       </ul>
       <h2>Mythology mode</h2>
@@ -259,6 +259,7 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
   const yours = !over && !match.replay && !game.skirmish && turnOf(game) === "you";
   const day = dayOf(game);
   const weather = groundOf(game);
+  const musters = mustersLeft(game);
   const normal = game.mode !== "weather"; // Mythology plays on Normal's ground, with Normal's score
   const gods = game.gods;
   const leap = gods?.leap.you;
@@ -517,7 +518,7 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
               ? prompt(step, card !== null, rival.name) && !(inspected && step.inspect === cell)
                 ? <button className="btn waiting" disabled>{prompt(step, card !== null, rival.name)}</button>
                 : <button className="btn main" onClick={() => dispatch({ type: "NEXT" })}>Next</button>
-              : <button className={`btn ${step ? "main nudge" : ""}`} disabled={!yours} onClick={() => dispatch({ type: "MOVE", move: { type: "PASS" } })}>{yours ? (!normal || game.passes < 2 ? "Pass and save coin" : game.passes === LAST_PASS - 1 ? "Pass and end the match" : "Pass again") : game.skirmish && turnOf(game) === "you" ? "Your turn is starting" : `${rival.name} is thinking`}</button>}
+              : <button className={`btn ${step ? "main nudge" : ""}`} disabled={!yours} onClick={() => dispatch({ type: "MOVE", move: { type: "PASS" } })}>{yours ? (normal && game.passes === LAST_PASS - 1 ? "Pass and end the match" : musters > 0 ? `Pass and draw (${musters} left)` : !normal || game.passes < 2 ? "Pass and save coin" : "Pass again") : game.skirmish && turnOf(game) === "you" ? "Your turn is starting" : `${rival.name} is thinking`}</button>}
           </div>
         </>
       )}
@@ -623,7 +624,7 @@ function news(game: GameState, rival: string, yours: boolean, score: Record<"you
     ? last.side === "rival" && warrior(last.card).name === rival ? `${rival} joins the battle. ` : `${last.side === "you" ? "You" : rival} played ${warrior(last.card).name}. `
     : last.type === "invoked" ? `${last.side === "you" ? "You call" : `${rival} calls`} on ${god(last.god).name}${last.as === last.god ? "" : `, who copies ${god(last.as).name}`}. ${aftermath(last.as, last.target, last.side === "you", rival, game.events.flatMap((e) => (e.type === "returned" ? [e.card] : [])).at(-1))}`
     : last.type === "chose" ? `${last.side === "you" ? "You march" : `${rival} marches`} with ${god(last.god).name}. `
-    : last.type === "passed" ? `${last.side === "you" ? "You" : rival} passed. ` : "";
+    : last.type === "passed" ? `${last.side === "you" ? "You" : rival} passed${last.drew ? " and drew a card" : ""}. ` : "";
   if (horn) {
     const n = (s: "you" | "rival") => horn.held.filter((h) => h === s).length;
     const turned = game.events.find((e) => e.type === "weather");

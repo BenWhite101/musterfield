@@ -144,7 +144,7 @@ export interface Horn {
 
 export type GameEvent =
   | { type: "played"; side: Side; card: string; cell: number }
-  | { type: "passed"; side: Side }
+  | { type: "passed"; side: Side; drew?: boolean }
   | { type: "held"; side: Side; card: string; cell: number } // an attack that did nothing
   | { type: "invoked"; side: Side; god: string; /** Whose power it was: their own, unless they're Loki. */ as: string; target: GodTarget }
   | { type: "chose"; side: Side; god: string }
@@ -193,6 +193,8 @@ export interface GameState {
   mode: Mode;
   /** Passes in a row. Normal and Mythology end when both sides have passed twice running. */
   passes: number;
+  /** Extra cards each side has drawn by passing this match. */
+  mustered?: Partial<Record<Side, number>>;
   seed: number;
   rng: number;
   first: Side;

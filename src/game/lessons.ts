@@ -68,7 +68,7 @@ export const LESSONS: readonly Lesson[] = [
       { say: "His skill hits the two spaces ahead for 2 damage each. That strength is gone for good, so the road is yours again." },
       { say: "Tam's turn again.", rival: play("hoplite", 4) },
       { say: "You can check anyone on the field. Tap Tam's Samurai to see how he got his number.", inspect: 2 },
-      { say: "Joan costs 4 coin, and you have 3. You get 2 more every turn, and a card. Pass this time, to save up.", pass: true, light: "coin" },
+      { say: "Joan costs 4 coin, and you have 3. You get 2 more every turn. Pass this time to save up, and you'll draw an extra card.", pass: true, light: "coin" },
       { say: "Tam won't wait around.", rival: play("longbowman", 7) },
       { say: "He knocked your Slinger down to 0. Anyone showing 0 leaves the field, so road 3 is Tam's now." },
       { say: "Joan can wait. Red seals attack: put the Spear Thrower on road 3, and he'll hit the rival two spaces ahead.", play: { card: "spear-thrower", cell: 17 } },

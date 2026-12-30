@@ -11,7 +11,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 - **GitHub:** https://github.com/BenWhite101/musterfield (public, so keep anything personal out of it). The history has the versions before flags, the easier Tam and the tall field.
 - **Sister game:** Tidewrack, the original sea creature version. It's finished and separate, and it has its own artifact and zip.
 
-## Where it stands (29 December 2026)
+## Where it stands (30 December 2026)
 
 - 82 warriors: 60 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
@@ -22,7 +22,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - The version before the banner is in `backups/2026-12-28-before-storm-label`.
 - Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
-- Every character is in the detailed art style, and every card has a background. 231 tests pass.
+- Every character is in the detailed art style, and every card has a background. 236 tests pass.
 
 - Clubman, Spear Thrower, Redcoat, Trebuchet and Cannon were added on 29 December 2026, from Ben's own picture. The version before is in `backups/2026-12-29-before-new-warriors`.
   - Trebuchet and Cannon are siege engines, which Ben wanted immovable, long range, strong, and with only 1 or 2 life. Nothing can move them once placed: not a push, a god or Saladin's ransom. They can still be hurt, routed, or captured by Cleopatra.
@@ -37,6 +37,10 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - Up to 4 coin: Gladiator (same strength), Centurion (strength 5 to 7), Lancer and Knight (3 to 5). Down to 2 coin: Horse Archer and Shinobi. In Weather, Centurion now has 6 and Lancer 3.
   - The 60 standard warriors are now 7 at 1 coin, 24 at 2, 20 at 3 and 9 at 4.
   - In the basics tutorial, the Spear Thrower took the Musketeer's part, so the Centurion can still be afforded.
+- Passing musters someone: Ben's idea, added on 30 December 2026. The first three times you pass in a match, you draw an extra card, in every mode. The version before is in `backups/2026-12-30-before-pass-to-muster`.
+  - The Pass button counts down how many are left, and the pass that ends a match doesn't draw.
+  - It's a small boost: a side with it beat one without about 53% of the time. Matches are no longer than before, going first still wins about half, and passing on purpose to collect cards loses more often.
+  - 1 extra coin instead was tried and dropped: more passing, and going first won 54%.
 
 ## How to carry on
 
