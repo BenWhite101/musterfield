@@ -71,10 +71,11 @@ function Trail({ campaign: c, onArmy, onMarch }: { campaign: Campaign; onArmy: (
   return (
     <>
       <div className="map-sheet">
-        <Scenery />
+        <Scenery at={c.at} />
         <svg className="road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {SPOTS.slice(1).map((_, i) => <path key={i} className={i < c.at ? "walked" : ""} d={road(i)} />)}
         </svg>
+        <Camps at={c.at} hero={c.hero} />
         <ol>
           {c.route.map((s, i) => {
             const [x, y] = SPOTS[i]!;
@@ -89,7 +90,6 @@ function Trail({ campaign: c, onArmy, onMarch }: { campaign: Campaign; onArmy: (
                   </Disc>
                   <span className="sign"><b>{warrior(s.hero).name}</b>{armyOf(s.hero).place}</span>
                 </button>
-                {state === "next" && <span className="here"><Disc hero={c.hero} /></span>}
               </li>
             );
           })}
@@ -111,16 +111,31 @@ function Trail({ campaign: c, onArmy, onMarch }: { campaign: Campaign; onArmy: (
   );
 }
 
-/** Hills, woods and water, drawn like an old map. */
-function Scenery() {
+/** Beside the road: your tent where you are, a watchtower for each battle to come, and the chest at the end. */
+function Camps({ at, hero }: { at: number; hero: string }) {
+  const last = SPOTS.length - 1;
+  return (
+    <div className="camps" aria-hidden="true">
+      {SPOTS.map(([x, y], i) => i >= at && (
+        <span key={i} className={`${x > 50 ? "west" : "east"} ${i === last ? "end" : ""}`} style={{ top: `${y}%` }}>
+          {i === last && <i className="chest" />}
+          {i === at ? <><i className="tent" /><Disc hero={hero} /></> : i < last && <i className="tower" />}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Hills, woods and water, drawn like an old map. A fourth number is the stop whose camp stands there until it's beaten. */
+function Scenery({ at }: { at: number }) {
   const hill = "M0 20L11 2L17 11L22 5L33 20Z", pine = "M7 0L13 9H10L15 17H8.500V21H5.500V17H-1L4 9H1Z", wave = "M0 4Q4 0 8 4T16 4T24 4";
-  const put = (d: string, w: number, h: number, kind: string, spots: number[][]) => spots.map(([x, y, s = 1], i) => (
+  const put = (d: string, w: number, h: number, kind: string, spots: number[][]) => spots.map(([x, y, s = 1, stop = -1], i) => stop < at && (
     <svg key={kind + i} className={kind} viewBox={`-2 -2 ${w + 4} ${h + 4}`} style={{ left: `${x}%`, top: `${y}%`, width: (w + 4) * s }}><path d={d} /></svg>
   ));
   return (
     <div className="scenery" aria-hidden="true">
-      {put(hill, 33, 20, "hill", [[46, 5, 1.2], [58, 9, .9], [5, 28, 1.1], [16, 31.500, .8], [84, 46, 1]])}
-      {put(pine, 14, 21, "pine", [[88, 59, .8], [93, 61, .6], [4, 66, .9], [9.500, 68, .7], [90, 84, .9], [85, 86.500, .7], [88, 12, .8], [93, 14, .6]])}
+      {put(hill, 33, 20, "hill", [[46, 5, 1.2], [58, 9, .9], [5, 28, 1.1, 3], [16, 31.500, .8, 3], [84, 46, 1, 2]])}
+      {put(pine, 14, 21, "pine", [[88, 59, .8], [93, 61, .6], [4, 66, .9, 1], [9.500, 68, .7, 1], [90, 84, .9, 0], [85, 86.500, .7, 0]])}
       {put(wave, 24, 6, "wave", [[5, 74, 1], [12, 77, .8], [78, 92, 1], [70, 95, .8], [47, 77, .8], [3, 41, .8], [60, 58, .8]])}
       <svg className="compass" viewBox="-22 -26 44 48"><path d="M0 -16L4 -4L16 0L4 4L0 16L-4 4L-16 0L-4 -4Z" /><path className="north" d="M0 -16L4 -4L0 0L-4 -4Z" /><text y="-18">N</text></svg>
     </div>
@@ -141,6 +156,7 @@ function Recruit({ campaign: c, onRecruit }: { campaign: Campaign; onRecruit: (c
           ))}
         </ul>
         <div className="about" aria-live="polite">{card ? <Details id={card} ground="fair" /> : <p>Tap a card to read about them.</p>}</div>
+        <div className="campfire" aria-hidden="true" />
       </div>
       <div className="actions"><button className="btn main" disabled={!card} onClick={() => { if (card) { sound("favour"); onRecruit(card); } }}>{card ? `Recruit ${warrior(card).name}` : "Choose one"}</button></div>
     </>

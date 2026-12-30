@@ -42,6 +42,11 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - It's a small boost: a side with it beat one without about 53% of the time. Matches are no longer than before, going first still wins about half, and passing on purpose to collect cards loses more often.
   - 1 extra coin instead was tried and dropped: more passing, and going first won 54%.
 
+- Camp art in Conquest: added on 30 December 2026, from Ben's own picture of camp props. The version before is in `backups/2026-12-30-before-camp-art`.
+  - On the map, a tent and your hero mark where you are, a watchtower stands by each battle to come, and an open chest waits at the end. Once a battle is won, the hills and trees come back in its place.
+  - The campfire sits under the New recruit cards. It's left out on very short screens.
+  - Not used yet, from the same picture: supply cart, spiked barricade, barrel with shield and spears, map with compass, crates, signpost. Ideas for them: the map, signpost and barrel as menu pictures, and the barricade as a card that can't be moved and blocks a road.
+
 ## How to carry on
 
 1. Unzip `musterfield.zip`, then `npm install`.
@@ -81,6 +86,7 @@ Use at least 2,000 games a card before trusting a balance number. Small samples 
 - **Style:** big heads, dark outlines, soft shading, real texture on metal, leather, cloth and fur. The newest 45 characters have white eyes with dark pupils. About 30 standard cards and most gods still have solid black eyes.
 - **Characters:** a sheet on plain white with clear gaps, no text. Saved as 360 by 360 see-through WebP in `public/warriors/`.
 - **Grass:** `public/field/grass.webp`, a quarter of Ben's grass picture from 29 December 2026, which repeats without a join. It's brightened from the original (brightness 1.25, colour 1.12), because Ben found it a bit dark. One tile covers two and a half spaces. Red flag ground got a stronger tint with it, because it looked like mud. The version before is in `backups/2026-12-29-before-new-grass`.
+- **Camp props:** `public/camp/`, cut with `cut-sheet.py` and trimmed to their edges. They're used as backgrounds in `globals.css`.
 - **Backgrounds:** landscape, 5:3, saved at 640 by 384 in `public/scenes/`.
 - Ben has the full-size originals. The zip only holds card-size versions, plus the earlier drawings in `design/`.
 
