@@ -11,7 +11,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
 - **GitHub:** https://github.com/BenWhite101/musterfield (public, so keep anything personal out of it). The history has the versions before flags, the easier Tam and the tall field.
 - **Sister game:** Tidewrack, the original sea creature version. It's finished and separate, and it has its own artifact and zip.
 
-## Where it stands (30 December 2026)
+## Where it stands (31 December 2026)
 
 - 82 warriors: 60 standard and 22 legendary heroes. 20 gods.
 - Modes: Normal (default), Weather (labelled as hard), Mythology (gods, with a favour every 4 turns) and Conquest (five battles, Easy and Normal).
@@ -22,7 +22,7 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - The version before the banner is in `backups/2026-12-28-before-storm-label`.
 - Tall field: a switch on New match for five rows instead of four, off by default. For Normal, Weather and Mythology, not Conquest. In Weather, rain muddies the middle three rows.
 - Tutorials for the first three modes and for Flags, a Warriors gallery, music and sound, undo, replay, fireworks.
-- Every character is in the detailed art style, and every card has a background. 236 tests pass.
+- Every character is in the detailed art style, and every card has a background. 237 tests pass.
 
 - Clubman, Spear Thrower, Redcoat, Trebuchet and Cannon were added on 29 December 2026, from Ben's own picture. The version before is in `backups/2026-12-29-before-new-warriors`.
   - Trebuchet and Cannon are siege engines, which Ben wanted immovable, long range, strong, and with only 1 or 2 life. Nothing can move them once placed: not a push, a god or Saladin's ransom. They can still be hurt, routed, or captured by Cleopatra.
@@ -46,6 +46,8 @@ A lane card game where warriors from history fight over five roads. Next.js, Rea
   - On the map, a tent and your hero mark where you are, a watchtower stands by each battle to come, and an open chest waits at the end. Once a battle is won, the hills and trees come back in its place.
   - The campfire sits under the New recruit cards. It's left out on very short screens.
   - Not used yet, from the same picture: supply cart, spiked barricade, barrel with shield and spears, map with compass, crates, signpost. Ideas for them: the map, signpost and barrel as menu pictures, and the barricade as a card that can't be moved and blocks a road.
+
+- Long messages: since 31 December 2026, the panel under the field shrinks its words when there's a lot to say, and scrolls if that isn't enough, so the bottom button stays on screen at 360 by 646 (`useFit.ts`). Warriors who leave together share a sentence. Before, a big god move or 11 of the longer card descriptions pushed the button partly off. The version before is in `backups/2026-12-31-before-long-messages`.
 
 ## How to carry on
 

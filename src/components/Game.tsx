@@ -25,6 +25,7 @@ import { Relic } from "./Pantheon";
 import { godPortrait, portrait } from "./portraits";
 import { begin, setMusicScene, SoundButton, useMatchSounds, useNeedsTap } from "./sound";
 import { useCardDrag } from "./useCardDrag";
+import { useFit } from "./useFit";
 import { canUndo, rivalOf, stepOf, useMatch, type MatchAction, type MatchState } from "./useMatch";
 
 const MODES: Record<Mode, { name: string; about: string; hard?: boolean }> = {
@@ -305,6 +306,8 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
   useMatchSounds(match, preview || ready);
   const grid = useRef<HTMLDivElement>(null);
   const fx = useBattle(match, grid);
+  const panel = useRef<HTMLElement>(null);
+  useFit(panel);
   const score = points(normal ? { ...game, board } : game); // in Normal, aiming previews the score too
   const reports = strengthReports(board, weather);
   const totals = roads(board, weather);
@@ -449,7 +452,7 @@ function Match({ match, game: latest, dispatch }: { match: MatchState; game: Gam
         </div>
       </section>
 
-      <section className="panel" aria-live="polite">
+      <section className="panel" aria-live="polite" ref={panel}>
         {lesson && !inspected && !(offered && match.god) && !(over && finished) ? <Coach lesson={lesson} at={match.lesson!.step} />
           : card ? <Details id={card} ground={weather} {...deal("you", card)} />
           : inspected ? <Explain id={inspected.card} ground={weather} report={reports[cell!]!} rival={rival.name} spent={inspected.treated}
@@ -589,7 +592,16 @@ function effectsText({ played, invoked, moved, effects, turned, routed, held, ro
     return !invoked ? (played ? "is pushed back" : "marches forward") : invoked.as === "thor" ? "is knocked back" : invoked.as === "mars" ? "moves up"
       : colOf(from) === colOf(cell) ? "changes places" : `ends up on road ${colOf(cell) + 1}`;
   };
-  const parts = routed.map((s) => `${whose(s)} is ${s.home && !s.fell ? "sent home" : s.fell ? "defeated" : "routed"}. `);
+  // Everyone who left the same way shares a sentence, or a god's work could fill the screen.
+  const gone = new Map<string, string[]>();
+  for (const s of routed) {
+    const key = `${s.side === "you" ? "Your" : `${rival}'s`}|${s.home && !s.fell ? "sent home" : s.fell ? "defeated" : "routed"}`;
+    gone.set(key, [...(gone.get(key) ?? []), warrior(s.card).name]);
+  }
+  const parts = [...gone].map(([key, names]) => {
+    const [owner, how] = key.split("|");
+    return `${owner} ${new Intl.ListFormat("en-GB").format(names)} ${names.length > 1 ? "are" : "is"} ${how}. `;
+  });
   parts.push(...turned.map((t) => `${t.side === "you" ? `${rival}'s` : "Your"} ${warrior(t.card).name} joins ${t.side === "you" ? "you" : rival}. `));
   parts.push(...held.slice(0, 1).map((h) => `${whose(h)} holds firm. `));
   parts.push(...rose.map((r) => (r.by === undefined ? `${whose(r)} gets back up! ` : `${whose(r)} is saved by the surgeon! `)));
